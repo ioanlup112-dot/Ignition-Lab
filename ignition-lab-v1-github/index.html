@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0e13">
+  <title>Ignition Lab — Engineering Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="#dashboard" aria-label="Ignition Lab dashboard">
+      <div class="brand-icon">I</div>
+      <div><h2>IGNITION<span>LAB</span></h2><small>ENGINEERING SUITE</small></div>
+    </a>
+
+    <div class="nav-label">WORKSPACE</div>
+    <nav>
+      <a class="nav-link active" href="#dashboard" data-page="dashboard"><span>◫</span> Dashboard</a>
+      <a class="nav-link" href="#simulation" data-page="simulation"><span>◉</span> Motor Simulation</a>
+      <a class="nav-link" href="#data" data-page="data"><span>▥</span> Data Analysis <em>SOON</em></a>
+    </nav>
+
+    <div class="nav-label">PROJECTS</div>
+    <nav>
+      <a class="nav-link" href="#projects" data-page="projects"><span>▣</span> My Projects <em>SOON</em></a>
+      <a class="nav-link" href="#history" data-page="history"><span>◷</span> History <em>SOON</em></a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div><i class="status-dot"></i> SYSTEM ONLINE</div>
+      <small>VERSION 0.2.0 ALPHA</small>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><span class="breadcrumb">WORKSPACE /</span><strong id="topbarTitle">Dashboard</strong></div>
+      <div class="user-area"><span class="online">● ONLINE</span><div class="avatar">IL</div></div>
+    </header>
+
+    <section id="dashboardPage" class="page">
+      <div class="welcome">
+        <div>
+          <div class="eyebrow">ENGINEERING WORKSPACE</div>
+          <h1>Welcome to <span>Ignition Lab.</span></h1>
+          <p>Your engineering visualization and analysis environment.</p>
+        </div>
+        <div class="version-tag">ALPHA BUILD 0.2</div>
+      </div>
+
+      <div class="section-heading"><h2>Workspace Overview</h2><span>YOUR ENVIRONMENT</span></div>
+      <div class="stats-grid">
+        <div class="stat-card"><span>PROJECTS</span><h2 id="projectCount">01</h2><small>Local demo project</small></div>
+        <div class="stat-card"><span>DATASETS</span><h2>00</h2><small>Imported datasets</small></div>
+        <div class="stat-card"><span>SIMULATIONS</span><h2>00</h2><small>Validated runs</small></div>
+      </div>
+
+      <div class="section-heading"><h2>Engineering Modules</h2><span>AVAILABLE MODULES</span></div>
+      <div class="modules-grid">
+        <a href="#simulation" class="module-card" data-open-simulation>
+          <div class="module-icon">◉</div><div class="module-status">AVAILABLE</div>
+          <h3>Motor Simulation</h3>
+          <p>Explore a model motor assembly, inspect grain geometry and review the workspace.</p>
+          <span class="module-link">OPEN MODULE →</span>
+        </a>
+        <div class="module-card disabled"><div class="module-icon">▥</div><div class="module-status">COMING LATER</div><h3>Data Analysis</h3><p>Import and inspect external engineering datasets.</p><span class="module-link">PLANNED MODULE</span></div>
+        <div class="module-card disabled"><div class="module-icon">⌘</div><div class="module-status">COMING LATER</div><h3>Reverse Analysis</h3><p>Additional engineering visualization tools.</p><span class="module-link">PLANNED MODULE</span></div>
+      </div>
+    </section>
+
+    <section id="simulationPage" class="page simulation-page hidden">
+      <div class="welcome sim-welcome">
+        <div>
+          <div class="eyebrow">MODULE 01 / MOTOR WORKSPACE</div>
+          <h1>Motor <span>Simulation.</span></h1>
+          <p>Configure a visual study, inspect components and navigate between editor tabs.</p>
+        </div>
+        <div class="project-chip"><span class="status-dot"></span><span id="saveState">LOCAL WORKSPACE</span></div>
+      </div>
+
+      <div class="sim-toolbar">
+        <div class="project-name-wrap">
+          <label for="projectName">PROJECT NAME</label>
+          <input id="projectName" type="text" value="Untitled Motor Study" maxlength="48">
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-ghost" id="backDashboard">← Dashboard</button>
+          <button class="btn btn-primary" id="saveProject">Save locally</button>
+        </div>
+      </div>
+
+      <div class="step-navigation" id="stepNavigation" aria-label="Motor editor sections">
+        <button class="step-tab active" data-step="0"><b>01</b><span>Motor</span></button>
+        <button class="step-tab" data-step="1"><b>02</b><span>Grain</span></button>
+        <button class="step-tab" data-step="2"><b>03</b><span>Propellant</span></button>
+        <button class="step-tab" data-step="3"><b>04</b><span>Nozzle</span></button>
+        <button class="step-tab" data-step="4"><b>05</b><span>Results</span></button>
+      </div>
+
+      <div class="editor-heading">
+        <div><div class="eyebrow" id="stepEyebrow">EDITOR / 01</div><h2 id="stepTitle">Motor Configuration</h2><p id="stepDescription">Set up the visual project and choose which assembly components are visible.</p></div>
+        <div class="step-counter" id="stepCounter">STEP 01 / 05</div>
+      </div>
+
+      <div id="stepContent" class="step-content"></div>
+
+      <div class="editor-footer">
+        <button class="btn btn-ghost" id="previousStep">← Back</button>
+        <div class="footer-progress"><div id="progressBar"></div></div>
+        <button class="btn btn-primary" id="nextStep">Next →</button>
+      </div>
+      <p class="prototype-note"><strong>Prototype notice:</strong> this build is a visual/educational interface. Displayed sample geometry and charts are illustrative, not engineering design data or validated motor predictions.</p>
+    </section>
+
+    <section id="placeholderPage" class="page hidden">
+      <div class="welcome"><div><div class="eyebrow">WORKSPACE / PLANNED MODULE</div><h1>Module <span>coming later.</span></h1><p>This area is reserved for a future Ignition Lab module.</p></div></div>
+      <button class="btn btn-primary" id="placeholderBack">← Back to Dashboard</button>
+    </section>
+
+    <footer>IGNITION LAB © 2026 <span>ENGINEERING VISUALIZATION ENVIRONMENT</span></footer>
+  </main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
