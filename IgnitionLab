@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenMotor Web | Simulator Balistică Internă & Motoare Solide</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js for Interactive Curves -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Font Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#09090b',
+                            900: '#111114',
+                            850: '#18181b',
+                        },
+                        flame: {
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Black/Orange Engineering Theme */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ea580c;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #18181b;
+            border: 1px solid #27272a;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #f97316;
+            border: 2px solid #09090b;
+            margin-top: -5.5px;
+            box-shadow: 0 0 8px rgba(249, 115, 22, 0.55);
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #fb923c;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.65;
+        }
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-obsidian-950 text-zinc-200 font-sans antialiased selection:bg-orange-500/30 selection:text-orange-200 min-h-screen flex flex-col">
+
+    <!-- Header Bar -->
+    <header class="sticky top-0 z-30 bg-obsidian-900/95 backdrop-blur-md border-b border-zinc-800 px-4 py-3">
+        <div class="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand / Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-orange-700 flex items-center justify-center shadow-lg shadow-orange-600/25 shrink-0 border border-orange-400/20">
+                    <!-- Rocket / Nozzle Vector Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">OpenMotor <span class="text-orange-500">Web</span></h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-orange-500/10 text-orange-400 border border-orange-500/30">v2.0 PRO</span>
+                    </div>
+                    <p class="text-xs text-zinc-400">Simulator educațional de balistică internă pentru motoare cu combustibil solid</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnExportEng" class="px-3 py-2 rounded-lg bg-orange-600 hover:bg-orange-500 active:bg-orange-700 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm shadow-orange-600/25 cursor-pointer" title="Descarcă curba de tracțiune compatibilă cu OpenRocket">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Exportă .ENG <span class="hidden md:inline">(OpenRocket)</span></span>
+                </button>
+                <button id="btnExportCsv" class="px-3 py-2 rounded-lg bg-obsidian-850 hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer" title="Descarcă datele brute ale simulării">
+                    <svg class="w-4 h-4 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Exportă CSV</span>
+                </button>
+                <button id="btnDownloadHtml" class="px-3 py-2 rounded-lg bg-obsidian-850 hover:bg-zinc-800 text-zinc-200 border border-orange-500/30 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer" title="Salvează întreaga aplicație pentru utilizare offline">
+                    <svg class="w-4 h-4 text-orange-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                    <span class="hidden sm:inline">Descarcă Aplicația (.html)</span>
+                    <span class="sm:hidden">.HTML</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-obsidian-850 border border-orange-500/50 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse"></span>
+            <span id="toastMessage">Acțiune finalizată!</span>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-[1640px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- LEFT SIDEBAR: 3 Dedicated Engineering Tabs -->
+        <aside class="lg:col-span-5 xl:col-span-4 flex flex-col bg-obsidian-900 border border-zinc-800 rounded-2xl overflow-hidden shadow-lg">
+            
+            <!-- Tab Navigation Header -->
+            <div class="grid grid-cols-3 bg-obsidian-950 p-1.5 border-b border-zinc-800 gap-1">
+                <button type="button" data-tab="tab-formulare" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 bg-orange-600 text-white shadow-sm cursor-pointer">
+                    <span class="w-4 h-4 rounded-full bg-black/30 text-[10px] font-mono flex items-center justify-center">1</span>
+                    <span>Formulare</span>
+                </button>
+                <button type="button" data-tab="tab-geometrie" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-obsidian-900 cursor-pointer">
+                    <span class="w-4 h-4 rounded-full bg-zinc-800 text-[10px] font-mono flex items-center justify-center">2</span>
+                    <span>Geometrie</span>
+                </button>
+                <button type="button" data-tab="tab-duza" class="tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-obsidian-900 cursor-pointer">
+                    <span class="w-4 h-4 rounded-full bg-zinc-800 text-[10px] font-mono flex items-center justify-center">3</span>
+                    <span>Duză</span>
+                </button>
+            </div>
+
+            <!-- TAB 1: FORMULARE & COMBUSTIBIL -->
+            <div id="tab-formulare" class="tab-panel p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-170px)]">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                            Formulare & Combustibil Solid
+                        </h2>
+                        <p class="text-xs text-zinc-400 mt-0.5">Procente ingrediente, catalizator și auto-clasificare balistică</p>
+                    </div>
+                    <span id="totalPctBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold tabular-nums bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        Total: 100.0%
+                    </span>
+                </div>
+
+                <!-- Oxidizer Selection & Percentage -->
+                <div class="bg-obsidian-950/80 border border-zinc-800/90 rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="sel_oxidizer" class="text-xs font-semibold text-orange-400 uppercase tracking-wide">Oxidant</label>
+                        <select id="sel_oxidizer" class="bg-obsidian-900 border border-zinc-700 text-zinc-100 text-xs rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:border-orange-500">
+                            <option value="KNO3">Azotat de Potasiu (KNO₃)</option>
+                            <option value="AP">Perclorat de Amoniu (NH₄ClO₄ / AP)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="text-zinc-300">Procent oxidant</span>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_ox_pct" min="0" max="95" step="0.5" value="65.0" class="w-16 bg-obsidian-900 border border-zinc-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-orange-500">
+                                <span class="text-zinc-500 font-mono">%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_ox_pct" min="0" max="95" step="0.5" value="65.0" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Fuel / Binder Selection & Percentage -->
+                <div class="bg-obsidian-950/80 border border-zinc-800/90 rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="sel_fuel" class="text-xs font-semibold text-orange-400 uppercase tracking-wide">Combustibil / Liant</label>
+                        <select id="sel_fuel" class="bg-obsidian-900 border border-zinc-700 text-zinc-100 text-xs rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:border-orange-500">
+                            <option value="Sorbitol">Sorbitol (KNSB)</option>
+                            <option value="Sucrose">Zahăr / Sucroză (KNSU)</option>
+                            <option value="HTPB">Polimer HTPB (Compozit)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="text-zinc-300">Procent combustibil / liant</span>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_fuel_pct" min="0" max="95" step="0.5" value="33.0" class="w-16 bg-obsidian-900 border border-zinc-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-orange-500">
+                                <span class="text-zinc-500 font-mono">%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_fuel_pct" min="0" max="95" step="0.5" value="33.0" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Catalyst Selection & Percentage -->
+                <div class="bg-obsidian-950/80 border border-zinc-800/90 rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="sel_catalyst" class="text-xs font-semibold text-orange-400 uppercase tracking-wide">Catalizator / Aditiv</label>
+                        <select id="sel_catalyst" class="bg-obsidian-900 border border-zinc-700 text-zinc-100 text-xs rounded-lg px-2.5 py-1.5 font-medium focus:outline-none focus:border-orange-500">
+                            <option value="Fe2O3">Red Iron Oxide (Fe₂O₃)</option>
+                            <option value="Al">Aluminium Powder (Al)</option>
+                            <option value="None">None / Fără catalizator</option>
+                            <option value="Fe2O3+Al">Fe₂O₃ + Al (Catalizator + Metal)</option>
+                        </select>
+                    </div>
+
+                    <div id="catPctContainer">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="text-zinc-300">Procent catalizator / aditiv</span>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_cat_pct" min="0" max="30" step="0.5" value="2.0" class="w-16 bg-obsidian-900 border border-zinc-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-orange-500">
+                                <span class="text-zinc-500 font-mono">%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_cat_pct" min="0" max="30" step="0.5" value="2.0" class="w-full">
+                    </div>
+
+                    <!-- Split ratio when Fe2O3 + Al is selected -->
+                    <div id="catSplitContainer" class="hidden pt-2 border-t border-zinc-800">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <span class="text-zinc-300">Pondere Fe₂O₃ în amestecul catalitic</span>
+                            <span id="feSplitLabel" class="font-mono text-orange-400 tabular-nums">50% Fe₂O₃ / 50% Al</span>
+                        </div>
+                        <input type="range" id="rng_fe_split" min="10" max="90" step="5" value="50" class="w-full">
+                    </div>
+
+                    <!-- Normalization Helper -->
+                    <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/80">
+                        <span id="pctStatusHint" class="text-[11px] text-zinc-400">Suma ingredientelor este echilibrată la 100%.</span>
+                        <button type="button" id="btnNormalizePct" class="px-2.5 py-1 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/30 text-[11px] font-semibold transition cursor-pointer">
+                            Normalizează la 100%
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Auto-Detected Classification & Computed Ballistic Specs -->
+                <div class="bg-gradient-to-br from-obsidian-950 to-obsidian-850 border border-orange-500/35 rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-[10px] font-mono uppercase tracking-widest text-orange-400">Clasificare Automată Combustibil</div>
+                            <div id="autoClassName" class="text-sm font-bold text-white mt-0.5">KNSB Catalizat (Fe₂O₃)</div>
+                            <div id="autoClassDesc" class="text-[11px] text-zinc-400 mt-0.5">Amestec sorbitol + KNO₃ cu oxid roșu de fier pentru accelerarea arderii.</div>
+                        </div>
+                        <span id="autoClassBadge" class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30 font-mono text-[11px] font-semibold shrink-0">
+                            Zahăr / Sorbitol
+                        </span>
+                    </div>
+
+                    <!-- Computed Parameters Grid -->
+                    <div class="grid grid-cols-3 gap-2 pt-2 border-t border-zinc-800 font-mono text-xs tabular-nums">
+                        <div class="bg-obsidian-950/90 p-2 rounded-lg border border-zinc-800/80">
+                            <div class="text-[10px] text-zinc-500">Densitate ρₚ</div>
+                            <div id="spec_rho" class="text-zinc-100 font-semibold mt-0.5">1850 kg/m³</div>
+                        </div>
+                        <div class="bg-obsidian-950/90 p-2 rounded-lg border border-zinc-800/80">
+                            <div class="text-[10px] text-zinc-500">Viteză c*</div>
+                            <div id="spec_cstar" class="text-orange-400 font-semibold mt-0.5">1160 m/s</div>
+                        </div>
+                        <div class="bg-obsidian-950/90 p-2 rounded-lg border border-zinc-800/80">
+                            <div class="text-[10px] text-zinc-500">Temp. T_c</div>
+                            <div id="spec_temp" class="text-zinc-100 font-semibold mt-0.5">1690 K</div>
+                        </div>
+                        <div class="bg-obsidian-950/90 p-2 rounded-lg border border-zinc-800/80">
+                            <div class="text-[10px] text-zinc-500">Coef. a</div>
+                            <div id="spec_a" class="text-zinc-100 font-semibold mt-0.5">6.20</div>
+                        </div>
+                        <div class="bg-obsidian-950/90 p-2 rounded-lg border border-zinc-800/80">
+                            <div class="text-[10px] text-zinc-500">Exponent n</div>
+                            <div id="spec_n" class="text-zinc-100 font-semibold mt-0.5">0.36</div>
+                        </div>
+                        <div class="bg-obsidian-950/90 p-2 rounded-lg border border-zinc-800/80">
+                            <div class="text-[10px] text-zinc-500">Gamma γ</div>
+                            <div id="spec_gamma" class="text-zinc-100 font-semibold mt-0.5">1.18</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: GEOMETRIE & GRAINS -->
+            <div id="tab-geometrie" class="tab-panel hidden p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-170px)]">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                            Geometrie & Grains
+                        </h2>
+                        <p class="text-xs text-zinc-400 mt-0.5">Configurare tip geometrie, grain-uri individuale și inhibare</p>
+                    </div>
+                    <span id="grainMassBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold tabular-nums bg-orange-500/15 text-orange-400 border border-orange-500/30">
+                        0 g
+                    </span>
+                </div>
+
+                <!-- Geometry Mode Selector -->
+                <div>
+                    <label for="sel_geom_mode" class="block text-xs font-semibold text-orange-400 uppercase tracking-wide mb-1.5">Mod Geometrie Combustibil</label>
+                    <select id="sel_geom_mode" class="w-full bg-obsidian-950 border border-zinc-700 text-white text-xs font-semibold rounded-xl px-3 py-2.5 focus:outline-none focus:border-orange-500">
+                        <option value="BATES">BATES (Grains Multi-Segment)</option>
+                        <option value="Finocyl">Finocyl (Canal cu Aripioare / Fins)</option>
+                        <option value="End-Burner">End-Burner / Slot (Ardere Frontală / Canal)</option>
+                    </select>
+                </div>
+
+                <!-- Finocyl Extra Parameters (visible when Finocyl is selected) -->
+                <div id="finocylControls" class="hidden bg-obsidian-950/80 border border-orange-500/30 rounded-xl p-3 space-y-3">
+                    <div class="text-xs font-semibold text-orange-400 uppercase tracking-wide">Parametri Canal Finocyl</div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-zinc-300">Nr. aripioare</span>
+                                <span id="lbl_fin_count" class="font-mono text-orange-400 tabular-nums">6</span>
+                            </div>
+                            <input type="range" id="rng_fin_count" min="3" max="12" step="1" value="6" class="w-full">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-zinc-300">Adâncime fin</span>
+                                <span id="lbl_fin_depth" class="font-mono text-orange-400 tabular-nums">5.0 mm</span>
+                            </div>
+                            <input type="range" id="rng_fin_depth" min="1.0" max="15.0" step="0.5" value="5.0" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inhibited Ends Toggle -->
+                <div class="bg-obsidian-950/80 border border-zinc-800/90 rounded-xl p-3 flex items-center justify-between">
+                    <div>
+                        <label for="chk_inhibited" class="text-xs font-semibold text-zinc-200 cursor-pointer">Capete inhibate (Inhibited Ends)</label>
+                        <p id="inhibitedDesc" class="text-[11px] text-zinc-400">Nu (ard interiorul și capetele expuse)</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="chk_inhibited" class="sr-only peer">
+                        <div class="w-10 h-5 bg-zinc-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-zinc-400 after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-orange-600 peer-checked:after:bg-white"></div>
+                    </label>
+                </div>
+
+                <!-- Individual Grains List Header + Add Button -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-zinc-300">
+                            Lista Grain-uri (<span id="grainsCountLabel" class="font-mono text-orange-400">3</span>)
+                        </span>
+                        <button type="button" id="btnAddGrain" class="px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition flex items-center gap-1 shadow-sm shadow-orange-600/20 cursor-pointer">
+                            <span>+ Adaugă Grain</span>
+                        </button>
+                    </div>
+
+                    <!-- Dynamic Grains Container -->
+                    <div id="grainsListContainer" class="space-y-2.5">
+                        <!-- Populated dynamically via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: DUZĂ / NOZZLE -->
+            <div id="tab-duza" class="tab-panel hidden p-4 space-y-4 overflow-y-auto max-h-[calc(100vh-170px)]">
+                <div class="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                            Duză Convergent-Divergentă
+                        </h2>
+                        <p class="text-xs text-zinc-400 mt-0.5">Geometrie gât, unghiuri convergență/divergență și ieșire</p>
+                    </div>
+                    <span id="expRatioBadge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold tabular-nums bg-orange-500/15 text-orange-400 border border-orange-500/30">
+                        ε = 4.00
+                    </span>
+                </div>
+
+                <div class="space-y-3.5">
+                    <!-- 1. Lungimea gatului (Throat length) -->
+                    <div class="bg-obsidian-950/70 border border-zinc-800/80 rounded-xl p-3">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_lthroat" class="text-zinc-200 font-medium">Lungimea gâtului <span class="font-mono text-orange-400">L_throat</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_lthroat" step="0.5" min="1" max="50" value="4.0" class="w-16 bg-obsidian-900 border border-zinc-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-orange-500">
+                                <span class="text-zinc-500 text-[11px] font-mono w-8">mm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_lthroat" step="0.5" min="1" max="50" value="4.0" class="w-full">
+                    </div>
+
+                    <!-- 2. Diametrul gatului (Throat diameter) -->
+                    <div class="bg-obsidian-950/70 border border-zinc-800/80 rounded-xl p-3">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_dthroat" class="text-zinc-200 font-medium">Diametrul gâtului <span class="font-mono text-orange-400">D_throat</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_dthroat" step="0.1" min="2" max="60" value="8.5" class="w-16 bg-obsidian-900 border border-zinc-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-orange-500">
+                                <span class="text-zinc-500 text-[11px] font-mono w-8">mm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_dthroat" step="0.1" min="2" max="60" value="8.5" class="w-full">
+                    </div>
+
+                    <!-- 3. Unghiul convergent -->
+                    <div class="bg-obsidian-950/70 border border-zinc-800/80 rounded-xl p-3">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_convangle" class="text-zinc-200 font-medium" title="Semi-unghiul conului convergent care comprimă gazele spre gât">Unghi convergent <span class="font-mono text-orange-400">β_conv</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_convangle" step="1" min="10" max="65" value="35" class="w-16 bg-obsidian-900 border border-zinc-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-orange-500">
+                                <span class="text-zinc-500 text-[11px] font-mono w-8">deg</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_convangle" step="1" min="10" max="65" value="35" class="w-full">
+                    </div>
+
+                    <!-- 4. Unghiul divergent -->
+                    <div class="bg-obsidian-950/70 border border-zinc-800/80 rounded-xl p-3">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_divangle" class="text-zinc-200 font-medium" title="Semi-unghiul conului divergent">Unghi divergent <span class="font-mono text-orange-400">α_div</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_divangle" step="0.5" min="5" max="30" value="15.0" class="w-16 bg-obsidian-900 border border-zinc-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-orange-500">
+                                <span class="text-zinc-500 text-[11px] font-mono w-8">deg</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_divangle" step="0.5" min="5" max="30" value="15.0" class="w-full">
+                    </div>
+
+                    <!-- 5. Diametrul gurii divergente (Exit diameter) -->
+                    <div class="bg-obsidian-950/70 border border-zinc-800/80 rounded-xl p-3">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_dexit" class="text-zinc-200 font-medium">Diametru gură divergentă <span class="font-mono text-orange-400">D_exit</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_dexit" step="0.2" min="3" max="140" value="17.0" class="w-16 bg-obsidian-900 border border-zinc-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-orange-500">
+                                <span class="text-zinc-500 text-[11px] font-mono w-8">mm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_dexit" step="0.2" min="3" max="140" value="17.0" class="w-full">
+                    </div>
+
+                    <!-- Ambient pressure Pa -->
+                    <div class="bg-obsidian-950/70 border border-zinc-800/80 rounded-xl p-3">
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_pa" class="text-zinc-200 font-medium">Presiune atmosferică <span class="font-mono text-orange-400">Pₐ</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_pa" step="0.5" min="1" max="105" value="101.325" class="w-16 bg-obsidian-900 border border-zinc-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white tabular-nums focus:outline-none focus:border-orange-500">
+                                <span class="text-zinc-500 text-[11px] font-mono w-8">kPa</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_pa" step="0.5" min="1" max="105" value="101.325" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Nozzle Computed Geometry Readout -->
+                <div class="bg-obsidian-950 border border-zinc-800 rounded-xl p-3 grid grid-cols-3 gap-2 font-mono text-xs tabular-nums">
+                    <div>
+                        <div class="text-[10px] text-zinc-500">Lung. Divergentă</div>
+                        <div id="spec_ldiv" class="text-zinc-200 font-semibold mt-0.5">15.8 mm</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-zinc-500">Mach Ieșire Mₑ</div>
+                        <div id="spec_mach" class="text-orange-400 font-semibold mt-0.5">2.94</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] text-zinc-500">Raport Pₑ/Pₐ</div>
+                        <div id="spec_pepa" class="text-zinc-200 font-semibold mt-0.5">0.85</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT MAIN PANEL: KPIs, Chart.js Curves & 2D Schematic Canvas -->
+        <div class="lg:col-span-7 xl:col-span-8 space-y-5 flex flex-col">
+            
+            <!-- Validation Warning Banner -->
+            <div id="warningBanner" class="hidden bg-red-950/70 border border-red-500/50 text-red-200 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center gap-3">
+                <svg class="w-5 h-5 text-red-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span id="warningText">Atenție la parametrii introduși.</span>
+            </div>
+
+            <!-- KPI Cards Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-2.5 tabular-nums">
+                <!-- KPI 1: Motor Class -->
+                <div class="bg-gradient-to-br from-obsidian-900 to-obsidian-850 border border-orange-500/40 rounded-2xl p-3 shadow-sm">
+                    <div class="text-[10px] font-semibold text-orange-400 uppercase tracking-wider">Clasă Motor</div>
+                    <div id="kpi_class" class="text-xl font-bold font-mono text-white mt-1">--</div>
+                    <div id="kpi_class_pct" class="text-[11px] text-zinc-400 mt-0.5 font-mono">--%</div>
+                </div>
+
+                <!-- KPI 2: Total Impulse -->
+                <div class="bg-obsidian-900 border border-zinc-800 rounded-2xl p-3 shadow-sm">
+                    <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Impuls Total</div>
+                    <div class="text-lg font-bold font-mono text-white mt-1"><span id="kpi_impulse">0</span> <span class="text-xs font-normal text-zinc-500">N·s</span></div>
+                    <div id="kpi_avg_thrust" class="text-[11px] text-zinc-400 mt-0.5 font-mono">Med: 0 N</div>
+                </div>
+
+                <!-- KPI 3: Max Thrust -->
+                <div class="bg-obsidian-900 border border-zinc-800 rounded-2xl p-3 shadow-sm">
+                    <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Tracțiune Max</div>
+                    <div class="text-lg font-bold font-mono text-orange-400 mt-1"><span id="kpi_max_thrust">0</span> <span class="text-xs font-normal text-zinc-500">N</span></div>
+                    <div id="kpi_cf_avg" class="text-[11px] text-zinc-400 mt-0.5 font-mono">Cf: 0.00</div>
+                </div>
+
+                <!-- KPI 4: Max Chamber Pressure -->
+                <div class="bg-obsidian-900 border border-zinc-800 rounded-2xl p-3 shadow-sm">
+                    <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Presiune Max</div>
+                    <div class="text-lg font-bold font-mono text-amber-400 mt-1"><span id="kpi_max_pc">0</span> <span class="text-xs font-normal text-zinc-500">MPa</span></div>
+                    <div id="kpi_max_pc_bar" class="text-[11px] text-zinc-400 mt-0.5 font-mono">0 bar</div>
+                </div>
+
+                <!-- KPI 5: Burn Time -->
+                <div class="bg-obsidian-900 border border-zinc-800 rounded-2xl p-3 shadow-sm">
+                    <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Timp Ardere</div>
+                    <div class="text-lg font-bold font-mono text-white mt-1"><span id="kpi_burn_time">0.00</span> <span class="text-xs font-normal text-zinc-500">s</span></div>
+                    <div id="kpi_web" class="text-[11px] text-zinc-400 mt-0.5 font-mono">Web: 0 mm</div>
+                </div>
+
+                <!-- KPI 6: Specific Impulse -->
+                <div class="bg-obsidian-900 border border-zinc-800 rounded-2xl p-3 shadow-sm">
+                    <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Impuls Spec.</div>
+                    <div class="text-lg font-bold font-mono text-emerald-400 mt-1"><span id="kpi_isp">0</span> <span class="text-xs font-normal text-zinc-500">s</span></div>
+                    <div id="kpi_ve" class="text-[11px] text-zinc-400 mt-0.5 font-mono">vₑ: 0 m/s</div>
+                </div>
+
+                <!-- KPI 7: Max Kn -->
+                <div class="bg-obsidian-900 border border-zinc-800 rounded-2xl p-3 shadow-sm col-span-2 sm:col-span-1">
+                    <div class="text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">Raport Kn Max</div>
+                    <div class="text-lg font-bold font-mono text-orange-300 mt-1"><span id="kpi_max_kn">0</span></div>
+                    <div id="kpi_init_kn" class="text-[11px] text-zinc-400 mt-0.5 font-mono">Init: 0</div>
+                </div>
+            </div>
+
+            <!-- Interactive Chart.js Curves: Thrust F(t) & Chamber Pressure Pc(t) -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                
+                <!-- Chart 1: Thrust F(t) -->
+                <div class="bg-obsidian-900 border border-zinc-800 rounded-2xl p-4 flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Curba de Tracțiune <span class="font-mono text-orange-400">F(t)</span></h3>
+                            <p class="text-xs text-zinc-400">Forța axială generată în timp [N]</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded bg-orange-500/10 text-orange-400 border border-orange-500/20 font-mono text-[11px]">Chart.js</span>
+                    </div>
+                    <div class="relative w-full h-60 sm:h-64 bg-obsidian-950/70 rounded-xl border border-zinc-800/80 p-2">
+                        <canvas id="thrustChartCanvas"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Chamber Pressure Pc(t) -->
+                <div class="bg-obsidian-900 border border-zinc-800 rounded-2xl p-4 flex flex-col">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-white">Presiunea în Cameră <span class="font-mono text-amber-400">Pc(t)</span></h3>
+                            <p class="text-xs text-zinc-400">Evoluția presiunii interne [MPa] & raport Kn</p>
+                        </div>
+                        <span id="chartKnPeakBadge" class="px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-mono text-[11px] tabular-nums">Kn max: --</span>
+                    </div>
+                    <div class="relative w-full h-60 sm:h-64 bg-obsidian-950/70 rounded-xl border border-zinc-800/80 p-2">
+                        <canvas id="pressureChartCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Cross-Section Grain & Nozzle Schematic Canvas -->
+            <div class="bg-obsidian-900 border border-zinc-800 rounded-2xl p-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <span>Schemă Secțiune Combustibil & Duză Convergent-Divergentă</span>
+                            <span id="burnNeutralityTag" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-orange-500/15 text-orange-300 border border-orange-500/30">Profil Neutru</span>
+                        </h3>
+                        <p class="text-xs text-zinc-400">Vizualizare live a grain-urilor, ariei de ardere și profilului duzei (convergent, gât, divergent)</p>
+                    </div>
+
+                    <!-- Time Scrubbing Slider -->
+                    <div class="flex items-center gap-3 bg-obsidian-950 px-3 py-2 rounded-xl border border-zinc-800 min-w-[260px] sm:min-w-[340px] tabular-nums">
+                        <button id="btnPlayRegression" class="w-7 h-7 rounded-lg bg-orange-500/20 hover:bg-orange-500/30 text-orange-400 flex items-center justify-center shrink-0 transition cursor-pointer" title="Redă / Oprește animația arderii">
+                            <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                            </svg>
+                            <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
+                            </svg>
+                        </button>
+                        <div class="flex-1">
+                            <div class="flex justify-between text-[11px] font-mono text-zinc-400 mb-1">
+                                <span>t = <strong id="scrubTimeVal" class="text-orange-400">0.000</strong> s</span>
+                                <span>Regresie: <strong id="scrubRegVal" class="text-amber-400">0.00</strong> mm</span>
+                            </div>
+                            <input type="range" id="rng_scrub" min="0" max="100" value="0" step="1" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2D Schematic Canvas -->
+                <div class="relative w-full h-60 sm:h-68 bg-obsidian-950 rounded-xl border border-zinc-800 overflow-hidden">
+                    <canvas id="canvasGrain2D"></canvas>
+                </div>
+
+                <!-- Live Instantaneous Readout Strip -->
+                <div class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono tabular-nums bg-obsidian-950/80 border border-zinc-800/80 rounded-xl p-2.5">
+                    <div>
+                        <span class="text-zinc-500">Tracțiune F(t):</span>
+                        <span id="live_f" class="text-orange-400 font-semibold ml-1">0.0 N</span>
+                    </div>
+                    <div>
+                        <span class="text-zinc-500">Presiune Pc(t):</span>
+                        <span id="live_pc" class="text-amber-400 font-semibold ml-1">0.00 MPa</span>
+                    </div>
+                    <div>
+                        <span class="text-zinc-500">Raport Kn:</span>
+                        <span id="live_kn" class="text-orange-300 font-semibold ml-1">0</span>
+                    </div>
+                    <div>
+                        <span class="text-zinc-500">Arie ardere A_b:</span>
+                        <span id="live_ab" class="text-emerald-400 font-semibold ml-1">0.0 cm²</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <span class="text-zinc-500">Debit masic ṁ:</span>
+                        <span id="live_mdot" class="text-zinc-200 font-semibold ml-1">0.0 g/s</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Educational & Safety Disclaimer Footer -->
+    <footer class="bg-obsidian-900 border-t border-zinc-800 px-4 py-3 mt-4">
+        <div class="max-w-[1640px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-400">
+            <div class="flex items-center gap-2 text-center sm:text-left">
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/30 font-medium shrink-0">Notă Educațională & Siguranță</span>
+                <span>Simulator de balistică internă (model 1D cvasistaționar / curgere izentropică) destinat exclusiv studiului și analizei teoretice. Respectați întotdeauna legislația și normele de siguranță.</span>
+            </div>
+            <div class="font-mono text-[11px] text-zinc-500 shrink-0 tabular-nums">
+                dt = 0.002s • OpenMotor Web v2.0
+            </div>
+        </div>
+    </footer>
+
+    <!-- SIMULATION ENGINE, AUTO-CLASSIFICATION, DYNAMIC GRAINS & CHART.JS -->
+    <script>
+        /**
+         * ============================================================================
+         * 1. STATE: FORMULATION, INDIVIDUAL GRAINS, GEOMETRY & NOZZLE
+         * ============================================================================
+         */
+        let grains = [
+            { id: 1, lengthMm: 65, dOutMm: 38, dCoreMm: 14 },
+            { id: 2, lengthMm: 65, dOutMm: 38, dCoreMm: 14 },
+            { id: 3, lengthMm: 65, dOutMm: 38, dCoreMm: 14 }
+        ];
+        let nextGrainId = 4;
+
+        let simData = {
+            steps: [],
+            ballistics: null,
+            nozzleGeom: null,
+            summary: {
+                motorClass: "--",
+                classPercent: 0,
+                totalImpulse: 0,
+                avgThrust: 0,
+                maxThrust: 0,
+                maxPcMPa: 0,
+                maxPcBar: 0,
+                burnTime: 0,
+                isp: 0,
+                avgVe: 0,
+                avgCf: 0,
+                maxKn: 0,
+                initKn: 0,
+                propellantMassKg: 0,
+                webMm: 0,
+                neutrality: "Neutru"
+            }
+        };
+
+        let thrustChartInstance = null;
+        let pressureChartInstance = null;
+
+        let isPlayingAnim = false;
+        let animFrameId = null;
+
+        /**
+         * ============================================================================
+         * 2. PROPELLANT FORMULATION & AUTOMATIC CLASSIFICATION ENGINE
+         * ============================================================================
+         */
+        function evaluatePropellantFormulation() {
+            const oxidizer = document.getElementById('sel_oxidizer').value; // 'KNO3' | 'AP'
+            const fuel = document.getElementById('sel_fuel').value;         // 'Sorbitol' | 'Sucrose' | 'HTPB'
+            const catalyst = document.getElementById('sel_catalyst').value; // 'Fe2O3' | 'Al' | 'None' | 'Fe2O3+Al'
+
+            const oxPct = parseFloat(document.getElementById('num_ox_pct').value) || 0;
+            const fuelPct = parseFloat(document.getElementById('num_fuel_pct').value) || 0;
+            const catPct = catalyst === 'None' ? 0 : (parseFloat(document.getElementById('num_cat_pct').value) || 0);
+            const feSplit = (parseFloat(document.getElementById('rng_fe_split').value) || 50) / 100;
+
+            const totalPct = oxPct + fuelPct + catPct;
+            const badge = document.getElementById('totalPctBadge');
+            const hint = document.getElementById('pctStatusHint');
+            badge.textContent = `Total: ${totalPct.toFixed(1)}%`;
+
+            if (Math.abs(totalPct - 100) < 0.05) {
+                badge.className = "px-2.5 py-1 rounded-lg text-xs font-mono font-bold tabular-nums bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
+                hint.textContent = "Compoziție echilibrată la 100.0%.";
+            } else {
+                badge.className = "px-2.5 py-1 rounded-lg text-xs font-mono font-bold tabular-nums bg-orange-500/20 text-orange-300 border border-orange-500/40";
+                hint.textContent = `Suma este ${totalPct.toFixed(1)}% (recomandat 100% sau apasă Normalizează).`;
+            }
+
+            // Normalize fractions for physical property blending even if unnormalized
+            const denom = totalPct > 0 ? totalPct : 100;
+            const fOx = oxPct / denom;
+            const fFuel = fuelPct / denom;
+            const fCat = catPct / denom;
+
+            // Base properties by oxidizer + fuel pair
+            const baseTable = {
+                'KNO3_Sorbitol': {
+                    family: "Zahăr / Sorbitol (KNSB)",
+                    baseName: "KNSB (KNO₃ + Sorbitol)",
+                    desc: "Combustibil solid cu sorbitol și azotat de potasiu, procesare termică controlată și ardere stabilă.",
+                    rho: 1840, cstar: 1150, a: 5.4, n: 0.36, gamma: 1.18, tempK: 1680
+                },
+                'KNO3_Sucrose': {
+                    family: "Zahăr / Sucroză (KNSU)",
+                    baseName: "KNSU (KNO₃ + Sucroză)",
+                    desc: "Combustibil clasic pe bază de sucroză și KNO₃ cu viteză de ardere moderată și impuls specific bun.",
+                    rho: 1870, cstar: 1185, a: 6.1, n: 0.39, gamma: 1.17, tempK: 1715
+                },
+                'KNO3_HTPB': {
+                    family: "Hibrid / Liant Elastomeric",
+                    baseName: "KNO₃ / HTPB",
+                    desc: "Combinație experimentală între liant elastomeric HTPB și oxidant KNO₃.",
+                    rho: 1710, cstar: 1110, a: 4.3, n: 0.41, gamma: 1.20, tempK: 1620
+                },
+                'AP_HTPB': {
+                    family: "Compozit APCP",
+                    baseName: "APCP (AP + HTPB)",
+                    desc: "Combustibil compozit de înaltă performanță cu perclorat de amoniu și liant elastomeric HTPB.",
+                    rho: 1780, cstar: 1510, a: 6.5, n: 0.35, gamma: 1.21, tempK: 2650
+                },
+                'AP_Sorbitol': {
+                    family: "Compozit AP / Poliol",
+                    baseName: "AP / Sorbitol",
+                    desc: "Formulă pe bază de perclorat de amoniu și sorbitol cu temperatură ridicată de ardere.",
+                    rho: 1890, cstar: 1380, a: 7.0, n: 0.38, gamma: 1.19, tempK: 2350
+                },
+                'AP_Sucrose': {
+                    family: "Compozit AP / Sucroză",
+                    baseName: "AP / Sucroză",
+                    desc: "Formulă compozită pe bază de perclorat de amoniu și sucroză.",
+                    rho: 1900, cstar: 1360, a: 7.4, n: 0.40, gamma: 1.19, tempK: 2310
+                }
+            };
+
+            const key = `${oxidizer}_${fuel}`;
+            const base = baseTable[key] || baseTable['KNO3_Sorbitol'];
+
+            // Stoichiometric balance factor (peak near ~65-72% oxidizer depending on propellant)
+            const idealOx = oxidizer === 'AP' ? 0.72 : 0.65;
+            const stoichDeviation = Math.abs(fOx - idealOx);
+            const stoichEfficiency = Math.max(0.72, 1.0 - stoichDeviation * 1.15);
+
+            // Catalyst effects
+            // Fe2O3 boosts burn rate coefficient 'a' and slightly raises density; Al boosts c*, tempK, and density
+            let feFraction = 0;
+            let alFraction = 0;
+            let catLabel = "Fără catalizator";
+
+            if (catalyst === 'Fe2O3') {
+                feFraction = fCat;
+                catLabel = "Catalizat Fe₂O₃";
+            } else if (catalyst === 'Al') {
+                alFraction = fCat;
+                catLabel = "Aluminizat (Al)";
+            } else if (catalyst === 'Fe2O3+Al') {
+                feFraction = fCat * feSplit;
+                alFraction = fCat * (1 - feSplit);
+                catLabel = "Fe₂O₃ + Al";
+            }
+
+            // Density calculation (kg/m^3)
+            const rhoEff = base.rho * (1 + 0.35 * feFraction + 0.42 * alFraction) * (0.94 + 0.06 * stoichEfficiency);
+
+            // Characteristic velocity c* (m/s)
+            const cstarEff = base.cstar * stoichEfficiency * (1 + 0.55 * alFraction - 0.08 * feFraction);
+
+            // Burn rate coefficient 'a' [mm / (s * MPa^n)]
+            const aEff = base.a * stoichEfficiency * (1 + 14.0 * feFraction + 2.2 * alFraction);
+
+            // Pressure exponent 'n' (clamped to safe stable sub-critical range)
+            const nEff = Math.min(0.62, Math.max(0.20, base.n + 0.15 * feFraction + 0.05 * alFraction + stoichDeviation * 0.18));
+
+            // Specific heat ratio gamma & Chamber Temperature Tc
+            const gammaEff = Math.min(1.30, Math.max(1.12, base.gamma - 0.06 * alFraction));
+            const tempKEff = base.tempK * stoichEfficiency * (1 + 0.85 * alFraction);
+
+            const classificationName = catalyst === 'None'
+                ? `${base.baseName} • ${catLabel}`
+                : `${base.baseName} • ${catLabel} (${catPct.toFixed(1)}%)`;
+
+            // Update UI Classification & Specs
+            document.getElementById('autoClassName').textContent = classificationName;
+            document.getElementById('autoClassBadge').textContent = base.family;
+            document.getElementById('autoClassDesc').textContent = base.desc;
+
+            document.getElementById('spec_rho').textContent = `${Math.round(rhoEff)} kg/m³`;
+            document.getElementById('spec_cstar').textContent = `${Math.round(cstarEff)} m/s`;
+            document.getElementById('spec_temp').textContent = `${Math.round(tempKEff)} K`;
+            document.getElementById('spec_a').textContent = `${aEff.toFixed(2)}`;
+            document.getElementById('spec_n').textContent = `${nEff.toFixed(2)}`;
+            document.getElementById('spec_gamma').textContent = `${gammaEff.toFixed(2)}`;
+
+            return {
+                a: aEff,
+                n: nEff,
+                rho: rhoEff,
+                cstar: cstarEff,
+                gamma: gammaEff,
+                tempK: tempKEff,
+                classificationName
+            };
+        }
+
+        /**
+         * ============================================================================
+         * 3. DYNAMIC GRAINS & GEOMETRY MANAGEMENT
+         * ============================================================================
+         */
+        function renderGrainsList() {
+            const container = document.getElementById('grainsListContainer');
+            document.getElementById('grainsCountLabel').textContent = grains.length;
+            container.innerHTML = '';
+
+            grains.forEach((g, index) => {
+                const card = document.createElement('div');
+                card.className = "bg-obsidian-950/90 border border-zinc-800 hover:border-orange-500/40 rounded-xl p-3 space-y-2.5 transition";
+
+                const canDelete = grains.length > 1;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-mono font-bold text-orange-400">Grain #${index + 1}</span>
+                        <button type="button" data-remove-id="${g.id}" ${!canDelete ? 'disabled' : ''}
+                            class="btn-remove-grain px-2 py-0.5 rounded-md text-[11px] font-medium transition ${
+                                canDelete
+                                    ? 'bg-red-500/15 hover:bg-red-500/25 text-red-400 border border-red-500/30 cursor-pointer'
+                                    : 'bg-zinc-900 text-zinc-600 border border-zinc-800 cursor-not-allowed'
+                            }">
+                            Șterge
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-xs font-mono tabular-nums">
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 mb-1">Lungime (mm)</label>
+                            <input type="number" data-gid="${g.id}" data-field="lengthMm" min="5" max="400" step="1" value="${g.lengthMm}"
+                                class="grain-input w-full bg-obsidian-900 border border-zinc-700 rounded-lg px-2 py-1 text-white focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 mb-1">Ø Exterior (mm)</label>
+                            <input type="number" data-gid="${g.id}" data-field="dOutMm" min="10" max="200" step="0.5" value="${g.dOutMm}"
+                                class="grain-input w-full bg-obsidian-900 border border-zinc-700 rounded-lg px-2 py-1 text-white focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 mb-1">Ø Core (mm)</label>
+                            <input type="number" data-gid="${g.id}" data-field="dCoreMm" min="1" max="150" step="0.5" value="${g.dCoreMm}"
+                                class="grain-input w-full bg-obsidian-900 border border-zinc-700 rounded-lg px-2 py-1 text-white focus:outline-none focus:border-orange-500">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Bind remove buttons
+            container.querySelectorAll('.btn-remove-grain').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.getAttribute('data-remove-id'), 10);
+                    if (grains.length > 1) {
+                        grains = grains.filter(item => item.id !== id);
+                        renderGrainsList();
+                        runSimulation();
+                    }
+                });
+            });
+
+            // Bind dimension inputs
+            container.querySelectorAll('.grain-input').forEach(inp => {
+                inp.addEventListener('input', () => {
+                    const id = parseInt(inp.getAttribute('data-gid'), 10);
+                    const field = inp.getAttribute('data-field');
+                    const val = parseFloat(inp.value);
+                    const target = grains.find(item => item.id === id);
+                    if (target && !isNaN(val) && val > 0) {
+                        target[field] = val;
+                        runSimulation();
+                    }
+                });
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 4. PHYSICS & INTERNAL BALLISTICS ENGINE (GRAINS + NOZZLE GEOMETRY)
+         * ============================================================================
+         */
+        function solvePressureRatioBisection(expRatio, gamma) {
+            if (expRatio <= 1.0001) {
+                return Math.pow(2 / (gamma + 1), gamma / (gamma - 1));
+            }
+
+            const targetAtOverAe = 1.0 / expRatio;
+            const prSonic = Math.pow(2 / (gamma + 1), gamma / (gamma - 1));
+
+            const areaRatioFunc = (pr) => {
+                if (pr <= 0 || pr >= 1) return 0;
+                const term1 = Math.pow((gamma + 1) / 2, 1 / (gamma - 1));
+                const term2 = Math.pow(pr, 1 / gamma);
+                const inner = ((gamma + 1) / (gamma - 1)) * (1 - Math.pow(pr, (gamma - 1) / gamma));
+                if (inner <= 0) return 0;
+                return term1 * term2 * Math.sqrt(inner);
+            };
+
+            let low = 1e-7;
+            let high = prSonic;
+            let mid = (low + high) / 2;
+
+            for (let iter = 0; iter < 50; iter++) {
+                mid = 0.5 * (low + high);
+                const val = areaRatioFunc(mid);
+                if (val < targetAtOverAe) {
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+            return mid;
+        }
+
+        function computeMachFromPressureRatio(pr, gamma) {
+            if (pr <= 0 || pr >= 1) return 1.0;
+            const term = Math.pow(pr, -(gamma - 1) / gamma) - 1;
+            const mSq = (2 / (gamma - 1)) * term;
+            return mSq > 0 ? Math.sqrt(mSq) : 1.0;
+        }
+
+        function getMotorClass(totalImpulse, avgThrust) {
+            if (totalImpulse <= 0 || isNaN(totalImpulse)) {
+                return { label: "--", percent: 0 };
+            }
+            const classes = [
+                { letter: "1/4A", min: 0, max: 0.625 },
+                { letter: "1/2A", min: 0.625, max: 1.25 },
+                { letter: "A", min: 1.25, max: 2.5 },
+                { letter: "B", min: 2.5, max: 5.0 },
+                { letter: "C", min: 5.0, max: 10.0 },
+                { letter: "D", min: 10.0, max: 20.0 },
+                { letter: "E", min: 20.0, max: 40.0 },
+                { letter: "F", min: 40.0, max: 80.0 },
+                { letter: "G", min: 80.0, max: 160.0 },
+                { letter: "H", min: 160.0, max: 320.0 },
+                { letter: "I", min: 320.0, max: 640.0 },
+                { letter: "J", min: 640.0, max: 1280.0 },
+                { letter: "K", min: 1280.0, max: 2560.0 },
+                { letter: "L", min: 2560.0, max: 5120.0 },
+                { letter: "M", min: 5120.0, max: 10240.0 },
+                { letter: "N", min: 10240.0, max: 20480.0 },
+                { letter: "O", min: 20480.0, max: 40960.0 }
+            ];
+
+            let found = classes[classes.length - 1];
+            for (const c of classes) {
+                if (totalImpulse <= c.max) {
+                    found = c;
+                    break;
+                }
+            }
+            const pct = Math.min(100, Math.max(0, ((totalImpulse - found.min) / (found.max - found.min)) * 100));
+            return {
+                label: `${found.letter}${Math.round(avgThrust)}`,
+                percent: Math.round(pct)
+            };
+        }
+
+        function getNozzleParameters() {
+            const lThroatMm = parseFloat(document.getElementById('num_lthroat').value) || 4.0;
+            const dThroatMm = parseFloat(document.getElementById('num_dthroat').value) || 8.5;
+            const convAngleDeg = parseFloat(document.getElementById('num_convangle').value) || 35.0;
+            const divAngleDeg = parseFloat(document.getElementById('num_divangle').value) || 15.0;
+            const dExitMm = parseFloat(document.getElementById('num_dexit').value) || 17.0;
+            const paKpa = parseFloat(document.getElementById('num_pa').value) || 101.325;
+
+            const rThroat = (dThroatMm / 2) * 1e-3;
+            const rExit = (dExitMm / 2) * 1e-3;
+            const At = Math.PI * rThroat * rThroat;
+            const Ae = Math.PI * rExit * rExit;
+            const expRatio = Math.max(1.01, Ae / Math.max(1e-12, At));
+
+            const divRad = (divAngleDeg * Math.PI) / 180;
+            const convRad = (convAngleDeg * Math.PI) / 180;
+
+            const lDivMm = Math.max(1, ((dExitMm - dThroatMm) / 2) / Math.max(0.05, Math.tan(divRad)));
+            const maxGrainOutMm = Math.max(...grains.map(g => g.dOutMm), dThroatMm + 10);
+            const lConvMm = Math.max(1, ((maxGrainOutMm - dThroatMm) / 2) / Math.max(0.05, Math.tan(convRad)));
+
+            return {
+                lThroatMm,
+                dThroatMm,
+                convAngleDeg,
+                divAngleDeg,
+                dExitMm,
+                paKpa,
+                At,
+                Ae,
+                expRatio,
+                lDivMm,
+                lConvMm
+            };
+        }
+
+        function runSimulation() {
+            const prop = evaluatePropellantFormulation();
+            const noz = getNozzleParameters();
+            const geomMode = document.getElementById('sel_geom_mode').value;
+            const inhibited = document.getElementById('chk_inhibited').checked;
+
+            const finCount = parseFloat(document.getElementById('rng_fin_count').value) || 6;
+            const finDepthMm = parseFloat(document.getElementById('rng_fin_depth').value) || 5.0;
+
+            const warningBanner = document.getElementById('warningBanner');
+            const warningText = document.getElementById('warningText');
+
+            // Update Nozzle badges & derived specs
+            document.getElementById('expRatioBadge').textContent = `ε = ${noz.expRatio.toFixed(2)}`;
+            document.getElementById('spec_ldiv').textContent = `${noz.lDivMm.toFixed(1)} mm`;
+            document.getElementById('inhibitedDesc').textContent = inhibited
+                ? "Da (inhibare pe capete; ardere conform geometriei)"
+                : "Nu (ard interiorul și capetele expuse)";
+
+            // Validate grain dimensions
+            for (let i = 0; i < grains.length; i++) {
+                if (grains[i].dCoreMm >= grains[i].dOutMm) {
+                    warningBanner.classList.remove('hidden');
+                    warningText.textContent = `La Grain #${i + 1}, diametrul canalului interior (Ø Core) trebuie să fie mai mic decât diametrul exterior (Ø Exterior)!`;
+                    return;
+                }
+            }
+            if (noz.dExitMm <= noz.dThroatMm) {
+                warningBanner.classList.remove('hidden');
+                warningText.textContent = `Diametrul gurii divergente (D_exit) ar trebui să fie mai mare decât diametrul gâtului (D_throat) pentru o duză divergentă activă.`;
+            } else {
+                warningBanner.classList.add('hidden');
+            }
+
+            // Prepare individual grain structures in SI (meters)
+            const grainModels = grains.map(g => {
+                const rOut = (g.dOutMm / 2) * 1e-3;
+                const rCore0 = (g.dCoreMm / 2) * 1e-3;
+                const L0 = g.lengthMm * 1e-3;
+
+                // Finocyl adds extra burning perimeter & slight volume reduction
+                const finDepthM = geomMode === 'Finocyl' ? Math.min(finDepthMm * 1e-3, (rOut - rCore0) * 0.65) : 0;
+                const finExtraAreaPerLen = geomMode === 'Finocyl' ? finCount * 2 * finDepthM : 0;
+
+                // Initial propellant volume
+                let vol0 = Math.PI * (rOut * rOut - rCore0 * rCore0) * L0;
+                if (geomMode === 'Finocyl') {
+                    vol0 = Math.max(1e-8, vol0 - finCount * (finDepthM * 0.002) * L0);
+                } else if (geomMode === 'End-Burner') {
+                    // End-burner / slot uses full circular cross-section burning face
+                    vol0 = Math.PI * rOut * rOut * L0;
+                }
+
+                const webRadial = rOut - rCore0;
+                const webAxial = L0;
+                const webTotal = geomMode === 'End-Burner' ? webAxial : Math.min(webRadial, inhibited ? Infinity : webAxial / 2);
+
+                return {
+                    rOut,
+                    rCore0,
+                    L0,
+                    finDepthM,
+                    finExtraAreaPerLen,
+                    vol0,
+                    webTotal
+                };
+            });
+
+            const totalMassKg = grainModels.reduce((acc, gm) => acc + gm.vol0 * prop.rho, 0);
+            const maxWebMm = Math.max(...grainModels.map(gm => gm.webTotal * 1000), 0);
+            document.getElementById('grainMassBadge').textContent = `${(totalMassKg * 1000).toFixed(0)} g`;
+
+            // Convert 'a' from [mm / (s * MPa^n)] to SI [m / (s * Pa^n)]
+            const a_SI = (prop.a * 1e-3) / Math.pow(1e6, prop.n);
+
+            // Solve nozzle pressure ratio Pe / Pc and exit Mach
+            const peOverPc = solvePressureRatioBisection(noz.expRatio, prop.gamma);
+            const exitMach = computeMachFromPressureRatio(peOverPc, prop.gamma);
+            const Pa = noz.paKpa * 1000;
+
+            // Divergence loss factor
+            const divRad = (noz.divAngleDeg * Math.PI) / 180;
+            const lambda = 0.5 * (1 + Math.cos(divRad));
+            const g = prop.gamma;
+
+            const cfMomentum = lambda * Math.sqrt(
+                ((2 * g * g) / (g - 1)) *
+                Math.pow(2 / (g + 1), (g + 1) / (g - 1)) *
+                (1 - Math.pow(peOverPc, (g - 1) / g))
+            );
+
+            // Time-stepping integration
+            const dt = 0.002;
+            const maxSimTime = 30.0;
+            let t = 0.0;
+            let reg = 0.0;
+
+            const steps = [];
+            let totalImpulse = 0;
+            let maxThrust = 0;
+            let maxPc = 0;
+            let maxKn = 0;
+            let sumCf = 0;
+            let sumVe = 0;
+            let validStepsCount = 0;
+
+            while (t <= maxSimTime) {
+                let Ab = 0;
+                let activeGrains = 0;
+                let avgCoreDiamMm = 0;
+                let avgSegLenMm = 0;
+
+                for (const gm of grainModels) {
+                    let grainActive = false;
+                    let grainAb = 0;
+                    let rCurr = gm.rCore0 + reg;
+                    let lCurr = gm.L0;
+
+                    if (geomMode === 'End-Burner') {
+                        // Burns from forward/exposed face along length L0
+                        const remLen = gm.L0 - reg;
+                        if (remLen > 1e-5) {
+                            grainActive = true;
+                            grainAb = Math.PI * gm.rOut * gm.rOut;
+                            lCurr = remLen;
+                        }
+                    } else {
+                        // BATES or Finocyl cylindrical + end regression
+                        lCurr = inhibited ? gm.L0 : (gm.L0 - 2 * reg);
+                        if (rCurr < gm.rOut - 1e-6 && lCurr > 1e-6) {
+                            grainActive = true;
+                            const corePerim = 2 * Math.PI * rCurr + gm.finExtraAreaPerLen;
+                            const areaCore = corePerim * lCurr;
+                            const areaEnds = inhibited ? 0 : (2 * Math.PI * (gm.rOut * gm.rOut - rCurr * rCurr));
+                            grainAb = areaCore + areaEnds;
+                        }
+                    }
+
+                    if (grainActive) {
+                        Ab += grainAb;
+                        activeGrains++;
+                        avgCoreDiamMm += Math.min(gm.rOut * 2000, rCurr * 2000);
+                        avgSegLenMm += Math.max(0, lCurr * 1000);
+                    }
+                }
+
+                if (activeGrains === 0 || Ab <= 1e-9) {
+                    break;
+                }
+
+                avgCoreDiamMm /= activeGrains;
+                avgSegLenMm /= activeGrains;
+
+                const Kn = Ab / noz.At;
+                const basePc = (Ab * prop.rho * prop.cstar * a_SI) / noz.At;
+                const Pc = Math.pow(basePc, 1 / (1 - prop.n));
+                const burnRate = a_SI * Math.pow(Pc, prop.n);
+                const mDot = (Pc * noz.At) / prop.cstar;
+                const Pe = peOverPc * Pc;
+                const Cf = cfMomentum + (peOverPc - (Pa / Pc)) * noz.expRatio;
+                const thrust = Math.max(0, Cf * Pc * noz.At);
+                const ve = mDot > 0 ? thrust / mDot : 0;
+
+                steps.push({
+                    t,
+                    regMm: reg * 1000,
+                    rCoreMm: avgCoreDiamMm,
+                    lSegMm: avgSegLenMm,
+                    AbCm2: Ab * 10000,
+                    Kn,
+                    PcMPa: Pc / 1e6,
+                    thrust,
+                    mDotG: mDot * 1000,
+                    Cf,
+                    ve
+                });
+
+                totalImpulse += thrust * dt;
+                if (thrust > maxThrust) maxThrust = thrust;
+                if (Pc > maxPc) maxPc = Pc;
+                if (Kn > maxKn) maxKn = Kn;
+                sumCf += Cf;
+                sumVe += ve;
+                validStepsCount++;
+
+                reg += burnRate * dt;
+                t += dt;
+            }
+
+            const burnTime = t;
+            const lastStep = steps[steps.length - 1] || { regMm: 0, rCoreMm: 14, lSegMm: 65 };
+            steps.push({
+                t: burnTime,
+                regMm: lastStep.regMm,
+                rCoreMm: lastStep.rCoreMm,
+                lSegMm: Math.max(0, lastStep.lSegMm),
+                AbCm2: 0,
+                Kn: 0,
+                PcMPa: Pa / 1e6,
+                thrust: 0,
+                mDotG: 0,
+                Cf: 0,
+                ve: 0
+            });
+
+            // Update Mach & Pe/Pa display using representative chamber pressure
+            const repPc = maxPc > Pa ? maxPc : Pa * 10;
+            const pePaRatio = (peOverPc * repPc) / Pa;
+            document.getElementById('spec_mach').textContent = exitMach.toFixed(2);
+            document.getElementById('spec_pepa').textContent = pePaRatio.toFixed(2);
+
+            if (maxPc / 1e6 > 12.0) {
+                warningBanner.classList.remove('hidden');
+                warningText.textContent = `Atenție: Presiunea maximă în cameră (${(maxPc / 1e6).toFixed(2)} MPa / ${(maxPc / 1e5).toFixed(0)} bar) este foarte ridicată! Mărește diametrul gâtului duzei (D_throat).`;
+            }
+
+            const avgThrust = burnTime > 0 ? totalImpulse / burnTime : 0;
+            const isp = (totalMassKg > 0 && totalImpulse > 0) ? totalImpulse / (totalMassKg * 9.80665) : 0;
+            const avgCf = validStepsCount > 0 ? sumCf / validStepsCount : 0;
+            const avgVe = validStepsCount > 0 ? sumVe / validStepsCount : 0;
+            const initKn = steps.length > 0 ? steps[0].Kn : 0;
+
+            let neutrality = "Profil Neutru";
+            if (steps.length > 2) {
+                const startF = steps[0].thrust;
+                const endF = steps[steps.length - 2].thrust;
+                if (endF > startF * 1.15) neutrality = "Progresiv";
+                else if (endF < startF * 0.85) neutrality = "Regresiv";
+                else neutrality = "Neutru";
+            }
+
+            const motorClassInfo = getMotorClass(totalImpulse, avgThrust);
+
+            simData = {
+                steps,
+                ballistics: prop,
+                nozzleGeom: noz,
+                geomMode,
+                inhibited,
+                finCount,
+                finDepthMm,
+                summary: {
+                    motorClass: motorClassInfo.label,
+                    classPercent: motorClassInfo.percent,
+                    totalImpulse,
+                    avgThrust,
+                    maxThrust,
+                    maxPcMPa: maxPc / 1e6,
+                    maxPcBar: maxPc / 1e5,
+                    burnTime,
+                    isp,
+                    avgVe,
+                    avgCf,
+                    maxKn,
+                    initKn,
+                    propellantMassKg: totalMassKg,
+                    webMm: maxWebMm,
+                    neutrality
+                }
+            };
+
+            updateKpiUI();
+            updateScrubberBounds();
+            updateCharts();
+            drawGrain2DVisualizer();
+        }
+
+        /**
+         * ============================================================================
+         * 5. KPI UI, CHART.JS CURVES & 2D CROSS-SECTION SCHEMATIC
+         * ============================================================================
+         */
+        function updateKpiUI() {
+            const s = simData.summary;
+            document.getElementById('kpi_class').textContent = s.motorClass;
+            document.getElementById('kpi_class_pct').textContent = `${s.classPercent}% din clasă`;
+            document.getElementById('kpi_impulse').textContent = s.totalImpulse.toFixed(1);
+            document.getElementById('kpi_avg_thrust').textContent = `Med: ${s.avgThrust.toFixed(1)} N`;
+            document.getElementById('kpi_max_thrust').textContent = s.maxThrust.toFixed(1);
+            document.getElementById('kpi_cf_avg').textContent = `Cf: ${s.avgCf.toFixed(2)}`;
+            document.getElementById('kpi_max_pc').textContent = s.maxPcMPa.toFixed(2);
+            document.getElementById('kpi_max_pc_bar').textContent = `${s.maxPcBar.toFixed(0)} bar`;
+            document.getElementById('kpi_burn_time').textContent = s.burnTime.toFixed(2);
+            document.getElementById('kpi_web').textContent = `Web: ${s.webMm.toFixed(1)} mm`;
+            document.getElementById('kpi_isp').textContent = s.isp.toFixed(1);
+            document.getElementById('kpi_ve').textContent = `vₑ: ${s.avgVe.toFixed(0)} m/s`;
+            document.getElementById('kpi_max_kn').textContent = Math.round(s.maxKn);
+            document.getElementById('kpi_init_kn').textContent = `Init: ${Math.round(s.initKn)}`;
+            document.getElementById('chartKnPeakBadge').textContent = `Kn max: ${Math.round(s.maxKn)}`;
+            document.getElementById('burnNeutralityTag').textContent = s.neutrality;
+        }
+
+        function updateScrubberBounds() {
+            const rng = document.getElementById('rng_scrub');
+            const maxIdx = Math.max(0, simData.steps.length - 1);
+            rng.max = maxIdx;
+            if (parseInt(rng.value, 10) > maxIdx) {
+                rng.value = 0;
+            }
+            updateLiveReadoutFromScrub();
+        }
+
+        function updateLiveReadoutFromScrub() {
+            const idx = Math.min(simData.steps.length - 1, Math.max(0, parseInt(document.getElementById('rng_scrub').value, 10) || 0));
+            const step = simData.steps[idx];
+            if (!step) return;
+
+            document.getElementById('scrubTimeVal').textContent = step.t.toFixed(3);
+            document.getElementById('scrubRegVal').textContent = step.regMm.toFixed(2);
+            document.getElementById('live_f').textContent = `${step.thrust.toFixed(1)} N`;
+            document.getElementById('live_pc').textContent = `${step.PcMPa.toFixed(2)} MPa`;
+            document.getElementById('live_kn').textContent = Math.round(step.Kn);
+            document.getElementById('live_ab').textContent = `${step.AbCm2.toFixed(1)} cm²`;
+            document.getElementById('live_mdot').textContent = `${step.mDotG.toFixed(1)} g/s`;
+        }
+
+        function updateCharts() {
+            if (typeof Chart === 'undefined') return;
+
+            // Downsample for smooth 60fps Chart.js rendering
+            const raw = simData.steps;
+            const stride = Math.max(1, Math.floor(raw.length / 220));
+            const sampled = [];
+            for (let i = 0; i < raw.length; i += stride) {
+                sampled.push(raw[i]);
+            }
+            if (raw.length > 0 && sampled[sampled.length - 1] !== raw[raw.length - 1]) {
+                sampled.push(raw[raw.length - 1]);
+            }
+
+            const labels = sampled.map(d => d.t.toFixed(2));
+            const thrustValues = sampled.map(d => Number(d.thrust.toFixed(2)));
+            const pressureValues = sampled.map(d => Number(d.PcMPa.toFixed(3)));
+            const knValues = sampled.map(d => Number(d.Kn.toFixed(1)));
+
+            const commonOptions = {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#d4d4d8',
+                            font: { family: '"JetBrains Mono", monospace', size: 11 },
+                            boxWidth: 12
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: '#111114',
+                        titleColor: '#f97316',
+                        bodyColor: '#f4f4f5',
+                        borderColor: '#3f3f46',
+                        borderWidth: 1,
+                        titleFont: { family: '"JetBrains Mono", monospace', size: 11 },
+                        bodyFont: { family: '"JetBrains Mono", monospace', size: 11 }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(63, 63, 70, 0.35)' },
+                        ticks: {
+                            color: '#a1a1aa',
+                            maxTicksLimit: 7,
+                            font: { family: '"JetBrains Mono", monospace', size: 10 },
+                            callback: function(val) {
+                                return this.getLabelForValue(val) + 's';
+                            }
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(63, 63, 70, 0.35)' },
+                        ticks: {
+                            color: '#e4e4e7',
+                            font: { family: '"JetBrains Mono", monospace', size: 10 }
+                        }
+                    }
+                }
+            };
+
+            // Thrust Chart F(t)
+            const thrustCtx = document.getElementById('thrustChartCanvas').getContext('2d');
+            if (!thrustChartInstance) {
+                thrustChartInstance = new Chart(thrustCtx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Tracțiune F(t) [N]',
+                            data: thrustValues,
+                            borderColor: '#f97316',
+                            backgroundColor: 'rgba(249, 115, 22, 0.18)',
+                            borderWidth: 2.2,
+                            pointRadius: 0,
+                            fill: true,
+                            tension: 0.15
+                        }]
+                    },
+                    options: commonOptions
+                });
+            } else {
+                thrustChartInstance.data.labels = labels;
+                thrustChartInstance.data.datasets[0].data = thrustValues;
+                thrustChartInstance.update();
+            }
+
+            // Chamber Pressure & Kn Chart Pc(t)
+            const pressCtx = document.getElementById('pressureChartCanvas').getContext('2d');
+            const pressOptions = JSON.parse(JSON.stringify(commonOptions));
+            pressOptions.scales.y1 = {
+                type: 'linear',
+                position: 'right',
+                beginAtZero: true,
+                grid: { drawOnChartArea: false },
+                ticks: {
+                    color: '#fb923c',
+                    font: { family: '"JetBrains Mono", monospace', size: 10 }
+                }
+            };
+
+            if (!pressureChartInstance) {
+                pressureChartInstance = new Chart(pressCtx, {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Presiune Pc(t) [MPa]',
+                                data: pressureValues,
+                                borderColor: '#fbbf24',
+                                backgroundColor: 'rgba(251, 191, 36, 0.14)',
+                                borderWidth: 2.2,
+                                pointRadius: 0,
+                                fill: true,
+                                tension: 0.15,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Raport Kn [-]',
+                                data: knValues,
+                                borderColor: '#ea580c',
+                                borderDash: [4, 3],
+                                borderWidth: 1.6,
+                                pointRadius: 0,
+                                fill: false,
+                                tension: 0.15,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: pressOptions
+                });
+            } else {
+                pressureChartInstance.data.labels = labels;
+                pressureChartInstance.data.datasets[0].data = pressureValues;
+                pressureChartInstance.data.datasets[1].data = knValues;
+                pressureChartInstance.update();
+            }
+        }
+
+        function prepareCanvas(canvas) {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(1, rect.width) * dpr;
+            canvas.height = Math.max(1, rect.height) * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        /**
+         * Draws live cross-section of individual grains + convergent-divergent nozzle
+         */
+        function drawGrain2DVisualizer() {
+            const canvas = document.getElementById('canvasGrain2D');
+            if (!canvas) return;
+            const { ctx, width, height } = prepareCanvas(canvas);
+            ctx.clearRect(0, 0, width, height);
+
+            const noz = simData.nozzleGeom || getNozzleParameters();
+            const geomMode = simData.geomMode || 'BATES';
+            const inhibited = simData.inhibited || false;
+            const idx = Math.min(simData.steps.length - 1, Math.max(0, parseInt(document.getElementById('rng_scrub').value, 10) || 0));
+            const step = simData.steps[idx] || { regMm: 0, thrust: 0 };
+            const regM = step.regMm * 1e-3;
+
+            const splitX = width * 0.28;
+
+            // Divider
+            ctx.strokeStyle = '#27272a';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(splitX, 12);
+            ctx.lineTo(splitX, height - 12);
+            ctx.stroke();
+
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = '11px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`Secțiune Transversală (${geomMode})`, splitX / 2, 20);
+            ctx.fillText('Secțiune Longitudinală: Grain-uri + Duză (Convergent / Gât / Divergent)', splitX + (width - splitX) / 2, 20);
+
+            // --- LEFT: CROSS SECTION OF PRIMARY / FIRST GRAIN ---
+            const g0 = grains[0] || { lengthMm: 65, dOutMm: 38, dCoreMm: 14 };
+            const cx = splitX / 2;
+            const cy = height / 2 + 8;
+            const maxR = Math.min(splitX * 0.36, (height - 46) * 0.42);
+            const scaleCross = maxR / Math.max(1, g0.dOutMm / 2);
+
+            const rOutPx = (g0.dOutMm / 2) * scaleCross;
+            const rCoreInitPx = (g0.dCoreMm / 2) * scaleCross;
+            const rCoreCurrPx = geomMode === 'End-Burner'
+                ? rOutPx
+                : Math.min(rOutPx, ((g0.dCoreMm / 2) + step.regMm) * scaleCross);
+
+            // Casing ring
+            ctx.fillStyle = '#27272a';
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOutPx + 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Inner bore background
+            ctx.fillStyle = '#09090b';
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOutPx, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Propellant ring in orange
+            if (rOutPx > rCoreCurrPx) {
+                ctx.fillStyle = '#ea580c';
+                ctx.beginPath();
+                ctx.arc(cx, cy, rOutPx, 0, Math.PI * 2);
+                ctx.arc(cx, cy, rCoreCurrPx, 0, Math.PI * 2, true);
+                ctx.fill();
+
+                // Finocyl visual notches
+                if (geomMode === 'Finocyl') {
+                    const fins = parseInt(document.getElementById('rng_fin_count').value, 10) || 6;
+                    const fDepthPx = Math.min(rOutPx - rCoreCurrPx, (parseFloat(document.getElementById('rng_fin_depth').value) || 5) * scaleCross);
+                    ctx.fillStyle = '#09090b';
+                    for (let k = 0; k < fins; k++) {
+                        const ang = (k / fins) * Math.PI * 2;
+                        ctx.save();
+                        ctx.translate(cx, cy);
+                        ctx.rotate(ang);
+                        ctx.fillRect(rCoreCurrPx - 1, -2, fDepthPx + 2, 4);
+                        ctx.restore();
+                    }
+                }
+            }
+
+            // Burning front outline
+            if (step.thrust > 0 && rOutPx > rCoreCurrPx) {
+                ctx.strokeStyle = '#fb923c';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rCoreCurrPx, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Initial core dashed circle
+            ctx.strokeStyle = 'rgba(251, 146, 60, 0.35)';
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rCoreInitPx, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // --- RIGHT: LONGITUDINAL CUTAWAY OF ALL GRAINS + NOZZLE ---
+            const rightStart = splitX + 20;
+            const rightEnd = width - 20;
+            const availW = Math.max(80, rightEnd - rightStart);
+            const availH = Math.max(60, height - 52);
+
+            const gapMm = 3;
+            const grainsTotalLenMm = grains.reduce((s, g) => s + g.lengthMm, 0) + Math.max(0, grains.length - 1) * gapMm;
+            const nozzleTotalLenMm = noz.lConvMm + noz.lThroatMm + noz.lDivMm;
+            const totalMotorLenMm = Math.max(20, grainsTotalLenMm + nozzleTotalLenMm + 10);
+
+            const maxGrainDiamMm = Math.max(...grains.map(g => g.dOutMm), noz.dThroatMm);
+            const maxDiamMm = Math.max(maxGrainDiamMm + 8, noz.dExitMm + 6);
+
+            const scaleLong = Math.min(availW / totalMotorLenMm, availH / maxDiamMm);
+            const centerY = height / 2 + 8;
+
+            const startX = rightStart + (availW - totalMotorLenMm * scaleLong) / 2;
+            const maxHalfOutPx = (maxGrainDiamMm / 2) * scaleLong;
+            const casingThickPx = Math.max(3, 2.4 * scaleLong);
+
+            // Motor casing walls
+            const chamberLenPx = (grainsTotalLenMm + 8) * scaleLong;
+            ctx.fillStyle = '#3f3f46';
+            ctx.fillRect(startX, centerY - maxHalfOutPx - casingThickPx, 6 * scaleLong, (maxHalfOutPx + casingThickPx) * 2);
+            ctx.fillRect(startX, centerY - maxHalfOutPx - casingThickPx, chamberLenPx, casingThickPx);
+            ctx.fillRect(startX, centerY + maxHalfOutPx, chamberLenPx, casingThickPx);
+
+            // Draw each individual grain in the array
+            let cursorX = startX + 7 * scaleLong;
+            for (const g of grains) {
+                const segOrigLenPx = g.lengthMm * scaleLong;
+                const segHalfOutPx = (g.dOutMm / 2) * scaleLong;
+
+                // Ghost outline
+                ctx.strokeStyle = 'rgba(161, 161, 170, 0.22)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(cursorX, centerY - segHalfOutPx, segOrigLenPx, segHalfOutPx * 2);
+
+                if (geomMode === 'End-Burner') {
+                    const remLenMm = Math.max(0, g.lengthMm - step.regMm);
+                    const remLenPx = remLenMm * scaleLong;
+                    if (remLenPx > 0.3) {
+                        ctx.fillStyle = '#ea580c';
+                        ctx.fillRect(cursorX + (segOrigLenPx - remLenPx), centerY - segHalfOutPx, remLenPx, segHalfOutPx * 2);
+                    }
+                } else {
+                    const currCoreDiamMm = Math.min(g.dOutMm, g.dCoreMm + 2 * step.regMm);
+                    const currHalfCorePx = (currCoreDiamMm / 2) * scaleLong;
+                    const currLenMm = inhibited ? g.lengthMm : Math.max(0, g.lengthMm - 2 * step.regMm);
+                    const currLenPx = currLenMm * scaleLong;
+                    const shiftPx = (segOrigLenPx - currLenPx) / 2;
+                    const blockH = Math.max(0, segHalfOutPx - currHalfCorePx);
+
+                    if (blockH > 0.3 && currLenPx > 0.3) {
+                        ctx.fillStyle = '#ea580c';
+                        ctx.fillRect(cursorX + shiftPx, centerY - segHalfOutPx, currLenPx, blockH);
+                        ctx.fillRect(cursorX + shiftPx, centerY + currHalfCorePx, currLenPx, blockH);
+                    }
+                }
+
+                cursorX += (g.lengthMm + gapMm) * scaleLong;
+            }
+
+            // Convergent-Divergent Nozzle (Convergent -> Throat Length -> Divergent)
+            const nozX0 = startX + chamberLenPx;
+            const nozX1 = nozX0 + noz.lConvMm * scaleLong;
+            const nozX2 = nozX1 + Math.max(2, noz.lThroatMm * scaleLong);
+            const nozX3 = nozX2 + Math.max(4, noz.lDivMm * scaleLong);
+
+            const halfThroatPx = Math.max(2, (noz.dThroatMm / 2) * scaleLong);
+            const halfExitPx = Math.max(halfThroatPx + 1, (noz.dExitMm / 2) * scaleLong);
+
+            ctx.fillStyle = '#71717a';
+            // Top nozzle body
+            ctx.beginPath();
+            ctx.moveTo(nozX0, centerY - maxHalfOutPx - casingThickPx);
+            ctx.lineTo(nozX0, centerY - maxHalfOutPx);
+            ctx.lineTo(nozX1, centerY - halfThroatPx);
+            ctx.lineTo(nozX2, centerY - halfThroatPx);
+            ctx.lineTo(nozX3, centerY - halfExitPx);
+            ctx.lineTo(nozX3, centerY - halfExitPx - casingThickPx);
+            ctx.lineTo(nozX2, centerY - halfThroatPx - casingThickPx);
+            ctx.lineTo(nozX1, centerY - halfThroatPx - casingThickPx);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bottom nozzle body
+            ctx.beginPath();
+            ctx.moveTo(nozX0, centerY + maxHalfOutPx + casingThickPx);
+            ctx.lineTo(nozX0, centerY + maxHalfOutPx);
+            ctx.lineTo(nozX1, centerY + halfThroatPx);
+            ctx.lineTo(nozX2, centerY + halfThroatPx);
+            ctx.lineTo(nozX3, centerY + halfExitPx);
+            ctx.lineTo(nozX3, centerY + halfExitPx + casingThickPx);
+            ctx.lineTo(nozX2, centerY + halfThroatPx + casingThickPx);
+            ctx.lineTo(nozX1, centerY + halfThroatPx + casingThickPx);
+            ctx.closePath();
+            ctx.fill();
+
+            // Highlight throat zone subtly in orange
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(nozX1, centerY - halfThroatPx);
+            ctx.lineTo(nozX2, centerY - halfThroatPx);
+            ctx.moveTo(nozX1, centerY + halfThroatPx);
+            ctx.lineTo(nozX2, centerY + halfThroatPx);
+            ctx.stroke();
+
+            // Exhaust Plume if burning
+            if (step.thrust > 0) {
+                const plumeLen = Math.min(56, 16 + (step.thrust / Math.max(1, simData.summary.maxThrust)) * 40);
+                const grad = ctx.createLinearGradient(nozX3, centerY, nozX3 + plumeLen, centerY);
+                grad.addColorStop(0, 'rgba(249, 115, 22, 0.9)');
+                grad.addColorStop(0.55, 'rgba(251, 191, 36, 0.45)');
+                grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(nozX3, centerY - halfExitPx * 0.9);
+                ctx.lineTo(nozX3 + plumeLen, centerY);
+                ctx.lineTo(nozX3, centerY + halfExitPx * 0.9);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. EXPORTS (.ENG OPENROCKET, .CSV, STANDALONE .HTML) & INTERACTIONS
+         * ============================================================================
+         */
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function triggerDownload(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        document.getElementById('btnExportEng').addEventListener('click', () => {
+            const s = simData.summary;
+            const steps = simData.steps;
+            if (!steps || steps.length < 2) return;
+
+            const targetPoints = 40;
+            const stride = Math.max(1, Math.floor(steps.length / targetPoints));
+            const sampled = [];
+            for (let i = 1; i < steps.length - 1; i += stride) {
+                sampled.push(steps[i]);
+            }
+            sampled.push(steps[steps.length - 1]);
+
+            const diamMm = Math.round(Math.max(...grains.map(g => g.dOutMm), 20));
+            const totalLenMm = Math.round(grains.reduce((acc, g) => acc + g.lengthMm, 0) + 25);
+            const propMassKg = s.propellantMassKg.toFixed(4);
+            const totalMassKg = (s.propellantMassKg * 1.45).toFixed(4);
+
+            let engContent = `; Generated by OpenMotor Web v2.0\n`;
+            engContent += `; Formulation: ${simData.ballistics ? simData.ballistics.classificationName : 'Custom'}\n`;
+            engContent += `${s.motorClass} ${diamMm} ${totalLenMm} P ${propMassKg} ${totalMassKg} OpenMotorWeb\n`;
+
+            for (const pt of sampled) {
+                engContent += `   ${pt.t.toFixed(3)} ${pt.thrust.toFixed(2)}\n`;
+            }
+
+            triggerDownload(`${s.motorClass}_OpenMotorWeb.eng`, engContent, 'text/plain;charset=utf-8');
+            showToast(`Fișierul ${s.motorClass}_OpenMotorWeb.eng a fost descărcat!`);
+        });
+
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+            const steps = simData.steps;
+            if (!steps || steps.length === 0) return;
+
+            let csv = "Timp_s,Tractiune_N,Presiune_Camera_MPa,Raport_Kn,Arie_Ardere_cm2,Debit_Masic_g_s,Regresie_mm\n";
+            for (const pt of steps) {
+                csv += `${pt.t.toFixed(4)},${pt.thrust.toFixed(3)},${pt.PcMPa.toFixed(4)},${pt.Kn.toFixed(2)},${pt.AbCm2.toFixed(3)},${pt.mDotG.toFixed(3)},${pt.regMm.toFixed(3)}\n`;
+            }
+
+            triggerDownload(`Simulare_${simData.summary.motorClass}.csv`, csv, 'text/csv;charset=utf-8');
+            showToast('Datele brute CSV au fost exportate!');
+        });
+
+        document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+            const htmlDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            triggerDownload('OpenMotor_Web_Simulator.html', htmlDoc, 'text/html;charset=utf-8');
+            showToast('Aplicația offline (.html) a fost descărcată!');
+        });
+
+        // Tab Switching Logic
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-tab');
+
+                document.querySelectorAll('.tab-btn').forEach(b => {
+                    b.className = "tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 text-zinc-400 hover:text-zinc-200 hover:bg-obsidian-900 cursor-pointer";
+                    const badge = b.querySelector('span');
+                    if (badge) badge.className = "w-4 h-4 rounded-full bg-zinc-800 text-[10px] font-mono flex items-center justify-center";
+                });
+
+                btn.className = "tab-btn py-2.5 px-2 rounded-xl text-xs font-semibold transition flex flex-col sm:flex-row items-center justify-center gap-1.5 bg-orange-600 text-white shadow-sm cursor-pointer";
+                const activeBadge = btn.querySelector('span');
+                if (activeBadge) activeBadge.className = "w-4 h-4 rounded-full bg-black/30 text-[10px] font-mono flex items-center justify-center";
+
+                document.querySelectorAll('.tab-panel').forEach(panel => {
+                    panel.classList.add('hidden');
+                });
+                document.getElementById(targetId).classList.remove('hidden');
+            });
+        });
+
+        function bindRangeAndNumber(rangeId, numId) {
+            const rng = document.getElementById(rangeId);
+            const num = document.getElementById(numId);
+            if (!rng || !num) return;
+
+            rng.addEventListener('input', () => {
+                num.value = rng.value;
+                runSimulation();
+            });
+
+            num.addEventListener('input', () => {
+                rng.value = num.value;
+                runSimulation();
+            });
+        }
+
+        // Bind Tab 1, Tab 2 & Tab 3 controls
+        [
+            ['rng_ox_pct', 'num_ox_pct'],
+            ['rng_fuel_pct', 'num_fuel_pct'],
+            ['rng_cat_pct', 'num_cat_pct'],
+            ['rng_lthroat', 'num_lthroat'],
+            ['rng_dthroat', 'num_dthroat'],
+            ['rng_convangle', 'num_convangle'],
+            ['rng_divangle', 'num_divangle'],
+            ['rng_dexit', 'num_dexit'],
+            ['rng_pa', 'num_pa']
+        ].forEach(([r, n]) => bindRangeAndNumber(r, n));
+
+        // Catalyst selector visibility
+        document.getElementById('sel_catalyst').addEventListener('change', () => {
+            const cat = document.getElementById('sel_catalyst').value;
+            document.getElementById('catPctContainer').classList.toggle('hidden', cat === 'None');
+            document.getElementById('catSplitContainer').classList.toggle('hidden', cat !== 'Fe2O3+Al');
+            runSimulation();
+        });
+
+        document.getElementById('rng_fe_split').addEventListener('input', () => {
+            const fe = parseInt(document.getElementById('rng_fe_split').value, 10) || 50;
+            document.getElementById('feSplitLabel').textContent = `${fe}% Fe₂O₃ / ${100 - fe}% Al`;
+            runSimulation();
+        });
+
+        // Normalize percentages to 100%
+        document.getElementById('btnNormalizePct').addEventListener('click', () => {
+            const cat = document.getElementById('sel_catalyst').value;
+            const ox = Math.max(0, parseFloat(document.getElementById('num_ox_pct').value) || 0);
+            const fuel = Math.max(0, parseFloat(document.getElementById('num_fuel_pct').value) || 0);
+            const catPct = cat === 'None' ? 0 : Math.max(0, parseFloat(document.getElementById('num_cat_pct').value) || 0);
+            const sum = ox + fuel + catPct;
+
+            if (sum > 0) {
+                const nOx = ((ox / sum) * 100).toFixed(1);
+                const nFuel = ((fuel / sum) * 100).toFixed(1);
+                const nCat = (100 - parseFloat(nOx) - parseFloat(nFuel)).toFixed(1);
+
+                document.getElementById('num_ox_pct').value = nOx;
+                document.getElementById('rng_ox_pct').value = nOx;
+                document.getElementById('num_fuel_pct').value = nFuel;
+                document.getElementById('rng_fuel_pct').value = nFuel;
+                if (cat !== 'None') {
+                    document.getElementById('num_cat_pct').value = Math.max(0, parseFloat(nCat)).toFixed(1);
+                    document.getElementById('rng_cat_pct').value = Math.max(0, parseFloat(nCat)).toFixed(1);
+                }
+                runSimulation();
+                showToast('Procentele au fost normalizate la 100.0%!');
+            }
+        });
+
+        ['sel_oxidizer', 'sel_fuel', 'chk_inhibited'].forEach(id => {
+            document.getElementById(id).addEventListener('change', runSimulation);
+        });
+
+        // Geometry mode & Finocyl controls
+        document.getElementById('sel_geom_mode').addEventListener('change', () => {
+            const mode = document.getElementById('sel_geom_mode').value;
+            document.getElementById('finocylControls').classList.toggle('hidden', mode !== 'Finocyl');
+            runSimulation();
+        });
+
+        document.getElementById('rng_fin_count').addEventListener('input', () => {
+            document.getElementById('lbl_fin_count').textContent = document.getElementById('rng_fin_count').value;
+            runSimulation();
+        });
+
+        document.getElementById('rng_fin_depth').addEventListener('input', () => {
+            document.getElementById('lbl_fin_depth').textContent = `${parseFloat(document.getElementById('rng_fin_depth').value).toFixed(1)} mm`;
+            runSimulation();
+        });
+
+        // Add grain button
+        document.getElementById('btnAddGrain').addEventListener('click', () => {
+            const template = grains[grains.length - 1] || { lengthMm: 65, dOutMm: 38, dCoreMm: 14 };
+            grains.push({
+                id: nextGrainId++,
+                lengthMm: template.lengthMm,
+                dOutMm: template.dOutMm,
+                dCoreMm: template.dCoreMm
+            });
+            renderGrainsList();
+            runSimulation();
+            showToast(`Adăugat Grain #${grains.length}!`);
+        });
+
+        // Scrubber & Play/Pause Animation
+        const rngScrub = document.getElementById('rng_scrub');
+        rngScrub.addEventListener('input', () => {
+            updateLiveReadoutFromScrub();
+            drawGrain2DVisualizer();
+        });
+
+        document.getElementById('btnPlayRegression').addEventListener('click', () => {
+            isPlayingAnim = !isPlayingAnim;
+            document.getElementById('iconPlay').classList.toggle('hidden', isPlayingAnim);
+            document.getElementById('iconPause').classList.toggle('hidden', !isPlayingAnim);
+
+            if (isPlayingAnim) {
+                if (parseInt(rngScrub.value, 10) >= parseInt(rngScrub.max, 10)) {
+                    rngScrub.value = 0;
+                }
+                const stepAnim = () => {
+                    if (!isPlayingAnim) return;
+                    let curr = parseInt(rngScrub.value, 10);
+                    const max = parseInt(rngScrub.max, 10);
+                    const stepInc = Math.max(1, Math.floor(max / 120));
+                    if (curr < max) {
+                        rngScrub.value = Math.min(max, curr + stepInc);
+                        updateLiveReadoutFromScrub();
+                        drawGrain2DVisualizer();
+                        animFrameId = requestAnimationFrame(stepAnim);
+                    } else {
+                        isPlayingAnim = false;
+                        document.getElementById('iconPlay').classList.remove('hidden');
+                        document.getElementById('iconPause').classList.add('hidden');
+                    }
+                };
+                animFrameId = requestAnimationFrame(stepAnim);
+            } else if (animFrameId) {
+                cancelAnimationFrame(animFrameId);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (thrustChartInstance) thrustChartInstance.resize();
+            if (pressureChartInstance) pressureChartInstance.resize();
+            drawGrain2DVisualizer();
+        });
+
+        window.onload = () => {
+            renderGrainsList();
+            runSimulation();
+        };
+    </script>
+</body>
+</html>
