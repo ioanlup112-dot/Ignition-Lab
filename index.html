@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="ro" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenMotor Web | Simulator Balistică Internă & Motoare Solide</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Range Input Styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: #1e293b;
+            border: 1px solid #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #06b6d4;
+            border: 2px solid #0f172a;
+            margin-top: -6px;
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.5);
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #22d3ee;
+        }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 0.6;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200 min-h-screen flex flex-col">
+
+    <!-- Header Bar -->
+    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand / Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 shrink-0">
+                    <!-- Rocket / Nozzle Vector Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.59 14.37a6 6 0 01-5.84 7.38v-4.8m5.84-2.58a14.98 14.98 0 006.16-12.12A14.98 14.98 0 009.631 8.41m5.96 5.96a14.926 14.926 0 01-5.841 2.58m-.119-8.54a6 6 0 00-7.381 5.84h4.8m2.581-5.84a14.927 14.927 0 00-2.58 5.84m2.699 2.7c-.103.021-.207.041-.311.06a15.09 15.09 0 01-2.448-2.448 14.9 14.9 0 01.06-.312m-2.24 2.39a4.493 4.493 0 00-1.757 4.306 4.493 4.493 0 004.306-1.758M16.5 9a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">OpenMotor <span class="text-cyan-400">Web</span></h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">v1.0 BATES</span>
+                    </div>
+                    <p class="text-xs text-slate-400">Simulator educațional de balistică internă pentru motoare cu combustibil solid</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnExportEng" class="px-3 py-2 rounded-lg bg-cyan-600 hover:bg-cyan-500 active:bg-cyan-700 text-white text-xs sm:text-sm font-medium transition flex items-center gap-1.5 shadow-sm shadow-cyan-500/20 cursor-pointer" title="Descarcă curba de tracțiune compatibilă cu OpenRocket">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Exportă .ENG <span class="hidden md:inline">(OpenRocket)</span></span>
+                </button>
+                <button id="btnExportCsv" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer" title="Descarcă datele brute ale simulării">
+                    <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Exportă CSV</span>
+                </button>
+                <button id="btnDownloadHtml" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-medium transition flex items-center gap-1.5 cursor-pointer" title="Salvează întreaga aplicație pentru utilizare offline">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                    </svg>
+                    <span class="hidden sm:inline">Descarcă Aplicația (.html)</span>
+                    <span class="sm:hidden">.HTML</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast (replaces alert()) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 border border-cyan-500/40 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span id="toastMessage">Acțiune finalizată!</span>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        <!-- LEFT SIDEBAR: Controls -->
+        <aside class="lg:col-span-4 xl:col-span-3 space-y-4">
+            
+            <!-- Section 1: Propellant -->
+            <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                        1. Combustibil (Propellant)
+                    </h2>
+                </div>
+
+                <!-- Educational Presets -->
+                <div class="mb-4">
+                    <label class="block text-xs text-slate-400 mb-1.5">Preset-uri educaționale rapide:</label>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" data-preset="std1" class="preset-btn px-2 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 transition cursor-pointer">
+                            Preset Std 1
+                        </button>
+                        <button type="button" data-preset="std2" class="preset-btn px-2 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">
+                            Preset Std 2
+                        </button>
+                        <button type="button" data-preset="highisp" class="preset-btn px-2 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer">
+                            High-Isp
+                        </button>
+                    </div>
+                </div>
+
+                <div class="space-y-3.5">
+                    <!-- Coeficient balistic a -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_a" class="text-slate-300 font-medium" title="Coeficientul din legea vitezei de ardere r = a * Pc^n">Coeficient balistic <span class="font-mono text-cyan-400">a</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_a" step="0.1" min="0.5" max="25" value="5.2" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <span class="text-slate-500 text-[11px] w-14">mm/s/MPaⁿ</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_a" step="0.1" min="0.5" max="25" value="5.2" class="w-full">
+                    </div>
+
+                    <!-- Exponent presiune n -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_n" class="text-slate-300 font-medium" title="Sensibilitatea vitezei de ardere la presiune">Exponent presiune <span class="font-mono text-cyan-400">n</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_n" step="0.01" min="0.10" max="0.85" value="0.35" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <span class="text-slate-500 text-[11px] w-14">-</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_n" step="0.01" min="0.10" max="0.85" value="0.35" class="w-full">
+                    </div>
+
+                    <!-- Densitate rho_p -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_rho" class="text-slate-300 font-medium">Densitate <span class="font-mono text-cyan-400">ρₚ</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_rho" step="10" min="1000" max="2200" value="1680" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <span class="text-slate-500 text-[11px] w-14">kg/m³</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_rho" step="10" min="1000" max="2200" value="1680" class="w-full">
+                    </div>
+
+                    <!-- Viteza caracteristica c* -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_cstar" class="text-slate-300 font-medium" title="Viteza caracteristică a gazelor de ardere">Viteză caract. <span class="font-mono text-cyan-400">c*</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_cstar" step="10" min="700" max="1800" value="1150" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <span class="text-slate-500 text-[11px] w-14">m/s</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_cstar" step="10" min="700" max="1800" value="1150" class="w-full">
+                    </div>
+
+                    <!-- Raport calduri specifice gamma -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_gamma" class="text-slate-300 font-medium">Raport călduri spec. <span class="font-mono text-cyan-400">γ</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_gamma" step="0.01" min="1.10" max="1.40" value="1.18" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-cyan-500">
+                                <span class="text-slate-500 text-[11px] w-14">-</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_gamma" step="0.01" min="1.10" max="1.40" value="1.18" class="w-full">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 2: BATES Grain Geometry -->
+            <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        2. Geometrie BATES
+                    </h2>
+                    <span id="grainMassBadge" class="text-[11px] font-mono bg-slate-800 text-amber-300 px-2 py-0.5 rounded-md border border-slate-700">0 g</span>
+                </div>
+
+                <div class="space-y-3.5">
+                    <!-- Numar segmente N -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_segments" class="text-slate-300 font-medium">Număr segmente <span class="font-mono text-amber-400">N</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_segments" step="1" min="1" max="10" value="3" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-amber-500">
+                                <span class="text-slate-500 text-[11px] w-10">buc</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_segments" step="1" min="1" max="10" value="3" class="w-full">
+                    </div>
+
+                    <!-- Diametru exterior D_out -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_dout" class="text-slate-300 font-medium">Diametru exterior <span class="font-mono text-amber-400">D_out</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_dout" step="0.5" min="15" max="150" value="38" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-amber-500">
+                                <span class="text-slate-500 text-[11px] w-10">mm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_dout" step="0.5" min="15" max="150" value="38" class="w-full">
+                    </div>
+
+                    <!-- Diametru canal interior D_core -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_dcore" class="text-slate-300 font-medium">Canal interior <span class="font-mono text-amber-400">D_core</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_dcore" step="0.5" min="3" max="100" value="14" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-amber-500">
+                                <span class="text-slate-500 text-[11px] w-10">mm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_dcore" step="0.5" min="3" max="100" value="14" class="w-full">
+                    </div>
+
+                    <!-- Lungime segment L -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_length" class="text-slate-300 font-medium">Lungime segment <span class="font-mono text-amber-400">L</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_length" step="1" min="15" max="250" value="65" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-amber-500">
+                                <span class="text-slate-500 text-[11px] w-10">mm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_length" step="1" min="15" max="250" value="65" class="w-full">
+                    </div>
+
+                    <!-- Capete inhibate checkbox -->
+                    <div class="pt-1 flex items-center justify-between border-t border-slate-800/80">
+                        <div>
+                            <label for="chk_inhibited" class="text-xs font-medium text-slate-300 cursor-pointer">Capete inhibate</label>
+                            <p class="text-[11px] text-slate-500" id="inhibitedDesc">Nu (ard interiorul + ambele capete)</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="chk_inhibited" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section 3: Nozzle -->
+            <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-semibold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        3. Duză (Nozzle)
+                    </h2>
+                    <span id="dExitBadge" class="text-[11px] font-mono bg-slate-800 text-emerald-300 px-2 py-0.5 rounded-md border border-slate-700">D_exit: 0 mm</span>
+                </div>
+
+                <div class="space-y-3.5">
+                    <!-- Diametru gat D_throat -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_dthroat" class="text-slate-300 font-medium">Diametru gât <span class="font-mono text-emerald-400">D_throat</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_dthroat" step="0.1" min="2" max="60" value="8.5" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-emerald-500">
+                                <span class="text-slate-500 text-[11px] w-10">mm</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_dthroat" step="0.1" min="2" max="60" value="8.5" class="w-full">
+                    </div>
+
+                    <!-- Raport de expansiune Ae / At -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_expratio" class="text-slate-300 font-medium">Raport expansiune <span class="font-mono text-emerald-400">Aₑ/Aₜ</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_expratio" step="0.2" min="1.2" max="25" value="6.0" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-emerald-500">
+                                <span class="text-slate-500 text-[11px] w-10">-</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_expratio" step="0.2" min="1.2" max="25" value="6.0" class="w-full">
+                    </div>
+
+                    <!-- Unghi divergenta -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_divangle" class="text-slate-300 font-medium" title="Semi-unghiul conului divergent (α)">Unghi divergență <span class="font-mono text-emerald-400">α</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_divangle" step="1" min="5" max="30" value="15" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-emerald-500">
+                                <span class="text-slate-500 text-[11px] w-10">grade</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_divangle" step="1" min="5" max="30" value="15" class="w-full">
+                    </div>
+
+                    <!-- Presiune atmosferica Pa -->
+                    <div>
+                        <div class="flex justify-between items-center text-xs mb-1">
+                            <label for="num_pa" class="text-slate-300 font-medium">Presiune atm. <span class="font-mono text-emerald-400">Pₐ</span></label>
+                            <div class="flex items-center gap-1">
+                                <input type="number" id="num_pa" step="0.5" min="1" max="105" value="101.325" class="w-16 bg-slate-950 border border-slate-700 rounded-md px-1.5 py-0.5 text-right font-mono text-xs text-white focus:outline-none focus:border-emerald-500">
+                                <span class="text-slate-500 text-[11px] w-10">kPa</span>
+                            </div>
+                        </div>
+                        <input type="range" id="rng_pa" step="0.5" min="1" max="105" value="101.325" class="w-full">
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- RIGHT MAIN PANEL: KPIs, Charts & 2D Visualizer -->
+        <div class="lg:col-span-8 xl:col-span-9 space-y-5 flex flex-col">
+            
+            <!-- Validation Warning Banner (if D_core >= D_out or unstable) -->
+            <div id="warningBanner" class="hidden bg-rose-950/70 border border-rose-500/50 text-rose-200 px-4 py-3 rounded-xl text-xs sm:text-sm flex items-center gap-3">
+                <svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span id="warningText">Atenție la parametrii introduși.</span>
+            </div>
+
+            <!-- KPI Cards Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-7 gap-3">
+                <!-- KPI 1: Motor Class -->
+                <div class="bg-gradient-to-br from-slate-900 to-slate-850 border border-cyan-500/30 rounded-2xl p-3.5 shadow-sm relative overflow-hidden">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Clasă Motor</div>
+                    <div id="kpi_class" class="text-2xl font-bold font-mono text-cyan-400 mt-1">--</div>
+                    <div id="kpi_class_pct" class="text-[11px] text-slate-400 mt-0.5 font-mono">--% din clasă</div>
+                </div>
+
+                <!-- KPI 2: Total Impulse -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Impuls Total</div>
+                    <div class="text-xl font-bold font-mono text-white mt-1"><span id="kpi_impulse">0</span> <span class="text-xs font-normal text-slate-400">N·s</span></div>
+                    <div id="kpi_avg_thrust" class="text-[11px] text-slate-400 mt-0.5 font-mono">Mediu: 0 N</div>
+                </div>
+
+                <!-- KPI 3: Max Thrust -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Tracțiune Max</div>
+                    <div class="text-xl font-bold font-mono text-cyan-300 mt-1"><span id="kpi_max_thrust">0</span> <span class="text-xs font-normal text-slate-400">N</span></div>
+                    <div id="kpi_cf_avg" class="text-[11px] text-slate-400 mt-0.5 font-mono">Cf mediu: 0.00</div>
+                </div>
+
+                <!-- KPI 4: Max Chamber Pressure -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Presiune Max</div>
+                    <div class="text-xl font-bold font-mono text-amber-400 mt-1"><span id="kpi_max_pc">0</span> <span class="text-xs font-normal text-slate-400">MPa</span></div>
+                    <div id="kpi_max_pc_bar" class="text-[11px] text-slate-400 mt-0.5 font-mono">0 bar</div>
+                </div>
+
+                <!-- KPI 5: Burn Time -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Timp Ardere</div>
+                    <div class="text-xl font-bold font-mono text-white mt-1"><span id="kpi_burn_time">0.00</span> <span class="text-xs font-normal text-slate-400">s</span></div>
+                    <div id="kpi_web" class="text-[11px] text-slate-400 mt-0.5 font-mono">Web: 0.0 mm</div>
+                </div>
+
+                <!-- KPI 6: Specific Impulse -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Impuls Specific</div>
+                    <div class="text-xl font-bold font-mono text-emerald-400 mt-1"><span id="kpi_isp">0</span> <span class="text-xs font-normal text-slate-400">s</span></div>
+                    <div id="kpi_ve" class="text-[11px] text-slate-400 mt-0.5 font-mono">vₑ: 0 m/s</div>
+                </div>
+
+                <!-- KPI 7: Max Kn -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-sm col-span-2 sm:col-span-1">
+                    <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Raport Kn Max</div>
+                    <div class="text-xl font-bold font-mono text-purple-400 mt-1"><span id="kpi_max_kn">0</span></div>
+                    <div id="kpi_init_kn" class="text-[11px] text-slate-400 mt-0.5 font-mono">Inițial: 0</div>
+                </div>
+            </div>
+
+            <!-- Charts Grid (2 Interactive Canvas Charts) -->
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                
+                <!-- Chart 1: Thrust F(t) & Chamber Pressure Pc(t) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm font-semibold text-white">Curba de Tracțiune & Presiune în Cameră</h3>
+                            <p class="text-xs text-slate-400">Plimbă cursorul pe grafic pentru valori instantanee</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs font-mono">
+                            <span class="flex items-center gap-1.5 text-cyan-400">
+                                <span class="w-3 h-1 rounded bg-cyan-400 inline-block"></span> F(t) [N]
+                            </span>
+                            <span class="flex items-center gap-1.5 text-amber-400">
+                                <span class="w-3 h-1 rounded bg-amber-400 inline-block"></span> Pc(t) [MPa]
+                            </span>
+                        </div>
+                    </div>
+                    <div class="relative w-full h-64 sm:h-72 bg-slate-950/60 rounded-xl border border-slate-800/80 overflow-hidden">
+                        <canvas id="chartThrustPc"></canvas>
+                    </div>
+                </div>
+
+                <!-- Chart 2: Kn(t) & Burn Area Ab(t) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-sm font-semibold text-white">Raportul Kn & Suprafața de Ardere A_b(t)</h3>
+                            <p class="text-xs text-slate-400">Profilul de progresie / neutralitate al geometriei BATES</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-xs font-mono">
+                            <span class="flex items-center gap-1.5 text-purple-400">
+                                <span class="w-3 h-1 rounded bg-purple-400 inline-block"></span> Kn [-]
+                            </span>
+                            <span class="flex items-center gap-1.5 text-emerald-400">
+                                <span class="w-3 h-1 rounded bg-emerald-400 inline-block"></span> A_b [cm²]
+                            </span>
+                        </div>
+                    </div>
+                    <div class="relative w-full h-64 sm:h-72 bg-slate-950/60 rounded-xl border border-slate-800/80 overflow-hidden">
+                        <canvas id="chartKnAb"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive 2D Grain & Nozzle Regression Visualizer -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+                    <div>
+                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <span>Vizualizare 2D Regresie Combustibil (Secțiune Longitudinală & Transversală)</span>
+                            <span id="burnNeutralityTag" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-300 border border-slate-700">Profil Neutru</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">Simulează vizual cum se consumă blocul BATES de la aprindere (t = 0s) până la burnout</p>
+                    </div>
+
+                    <!-- Time Scrubbing Slider -->
+                    <div class="flex items-center gap-3 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 min-w-[260px] sm:min-w-[340px]">
+                        <button id="btnPlayRegression" class="w-7 h-7 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0 transition cursor-pointer" title="Redă / Oprește animația arderii">
+                            <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+                            </svg>
+                            <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
+                            </svg>
+                        </button>
+                        <div class="flex-1">
+                            <div class="flex justify-between text-[11px] font-mono text-slate-400 mb-1">
+                                <span>t = <strong id="scrubTimeVal" class="text-cyan-400">0.000</strong> s</span>
+                                <span>Regresie: <strong id="scrubRegVal" class="text-amber-400">0.0</strong> mm</span>
+                            </div>
+                            <input type="range" id="rng_scrub" min="0" max="100" value="0" step="1" class="w-full">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2D Canvas Container -->
+                <div class="relative w-full h-56 sm:h-64 bg-slate-950 rounded-xl border border-slate-800 overflow-hidden">
+                    <canvas id="canvasGrain2D"></canvas>
+                </div>
+
+                <!-- Live Instantaneous Readout Strip under 2D Visualizer -->
+                <div class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono bg-slate-950/70 border border-slate-800/80 rounded-xl p-2.5">
+                    <div>
+                        <span class="text-slate-500">Tracțiune F(t):</span>
+                        <span id="live_f" class="text-cyan-400 font-semibold ml-1">0.0 N</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Presiune Pc(t):</span>
+                        <span id="live_pc" class="text-amber-400 font-semibold ml-1">0.00 MPa</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Raport Kn:</span>
+                        <span id="live_kn" class="text-purple-400 font-semibold ml-1">0</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-500">Arie ardere A_b:</span>
+                        <span id="live_ab" class="text-emerald-400 font-semibold ml-1">0.0 cm²</span>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1">
+                        <span class="text-slate-500">Debit masic ṁ:</span>
+                        <span id="live_mdot" class="text-slate-200 font-semibold ml-1">0.0 g/s</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Educational & Safety Disclaimer Footer -->
+    <footer class="bg-slate-900/80 border-t border-slate-800 px-4 py-3 mt-4">
+        <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+            <div class="flex items-center gap-2 text-center sm:text-left">
+                <span class="inline-flex items-center px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium shrink-0">Notă Educațională & Siguranță</span>
+                <span>Acest simulator utilizează modelul balistic 1D cvasistaționar (Saint-Robert / curgere isentropică) exclusiv în scop educațional și de analiză teoretică. Respectați întotdeauna legislația locală și normele de siguranță în rachetomodelism.</span>
+            </div>
+            <div class="font-mono text-[11px] text-slate-500 shrink-0">
+                dt = 0.002s • Model BATES 1D
+            </div>
+        </div>
+    </footer>
+
+    <!-- SIMULATION ENGINE & INTERACTIVE UI LOGIC -->
+    <script>
+        /**
+         * ============================================================================
+         * 1. STATE & EDUCATIONAL PRESETS
+         * ============================================================================
+         */
+        const PRESETS = {
+            std1: {
+                name: "Preset Standard 1 (KNSB / Sorbitol)",
+                a: 5.2,       // mm/s / MPa^n
+                n: 0.35,      // pressure exponent
+                rho: 1680,    // kg/m^3
+                cstar: 1150,  // m/s
+                gamma: 1.18   // ratio of specific heats
+            },
+            std2: {
+                name: "Preset Standard 2 (KNDX / Dextroză)",
+                a: 7.8,
+                n: 0.42,
+                rho: 1720,
+                cstar: 1120,
+                gamma: 1.16
+            },
+            highisp: {
+                name: "Preset High-Isp (APCP Compozit)",
+                a: 6.4,
+                n: 0.38,
+                rho: 1760,
+                cstar: 1520,
+                gamma: 1.21
+            }
+        };
+
+        // Global simulation results storage
+        let simData = {
+            steps: [],
+            summary: {
+                motorClass: "G0",
+                classPercent: 0,
+                totalImpulse: 0,
+                avgThrust: 0,
+                maxThrust: 0,
+                maxPcMPa: 0,
+                maxPcBar: 0,
+                burnTime: 0,
+                isp: 0,
+                avgVe: 0,
+                avgCf: 0,
+                maxKn: 0,
+                initKn: 0,
+                propellantMassKg: 0,
+                webMm: 0,
+                dExitMm: 0,
+                neutrality: "Neutru"
+            }
+        };
+
+        // Hover state for charts
+        let hoverChart1X = null;
+        let hoverChart2X = null;
+
+        // Animation state for 2D grain visualizer
+        let isPlayingAnim = false;
+        let animFrameId = null;
+
+        /**
+         * ============================================================================
+         * 2. PHYSICS & INTERNAL BALLISTICS ENGINE
+         * ============================================================================
+         */
+
+        /**
+         * Solves the isentropic area-Mach / area-pressure ratio equation for supersonic nozzle flow:
+         * A_t / A_e = (((gamma + 1) / 2)^(1 / (gamma - 1))) * ((Pe / Pc)^(1 / gamma)) *
+         *             sqrt(((gamma + 1) / (gamma - 1)) * (1 - (Pe / Pc)^((gamma - 1) / gamma)))
+         * Uses bisection method on pressure ratio pr = Pe / Pc in range [1e-6, pr_sonic].
+         */
+        function solvePressureRatioBisection(expRatio, gamma) {
+            if (expRatio <= 1.0001) {
+                return Math.pow(2 / (gamma + 1), gamma / (gamma - 1));
+            }
+
+            const targetAtOverAe = 1.0 / expRatio;
+            // Critical (sonic) pressure ratio at M = 1
+            const prSonic = Math.pow(2 / (gamma + 1), gamma / (gamma - 1));
+
+            const areaRatioFunc = (pr) => {
+                if (pr <= 0 || pr >= 1) return 0;
+                const term1 = Math.pow((gamma + 1) / 2, 1 / (gamma - 1));
+                const term2 = Math.pow(pr, 1 / gamma);
+                const inner = ((gamma + 1) / (gamma - 1)) * (1 - Math.pow(pr, (gamma - 1) / gamma));
+                if (inner <= 0) return 0;
+                return term1 * term2 * Math.sqrt(inner);
+            };
+
+            let low = 1e-7;
+            let high = prSonic;
+            let mid = (low + high) / 2;
+
+            // 50 iterations of bisection gives ~1e-15 precision
+            for (let iter = 0; iter < 50; iter++) {
+                mid = 0.5 * (low + high);
+                const val = areaRatioFunc(mid);
+                if (val < targetAtOverAe) {
+                    low = mid;
+                } else {
+                    high = mid;
+                }
+            }
+            return mid;
+        }
+
+        /**
+         * Determines NAR/TRA Motor Impulse Class (A through O)
+         */
+        function getMotorClass(totalImpulse, avgThrust) {
+            if (totalImpulse <= 0 || isNaN(totalImpulse)) {
+                return { label: "--", percent: 0 };
+            }
+            const classes = [
+                { letter: "1/4A", min: 0, max: 0.625 },
+                { letter: "1/2A", min: 0.625, max: 1.25 },
+                { letter: "A", min: 1.25, max: 2.5 },
+                { letter: "B", min: 2.5, max: 5.0 },
+                { letter: "C", min: 5.0, max: 10.0 },
+                { letter: "D", min: 10.0, max: 20.0 },
+                { letter: "E", min: 20.0, max: 40.0 },
+                { letter: "F", min: 40.0, max: 80.0 },
+                { letter: "G", min: 80.0, max: 160.0 },
+                { letter: "H", min: 160.0, max: 320.0 },
+                { letter: "I", min: 320.0, max: 640.0 },
+                { letter: "J", min: 640.0, max: 1280.0 },
+                { letter: "K", min: 1280.0, max: 2560.0 },
+                { letter: "L", min: 2560.0, max: 5120.0 },
+                { letter: "M", min: 5120.0, max: 10240.0 },
+                { letter: "N", min: 10240.0, max: 20480.0 },
+                { letter: "O", min: 20480.0, max: 40960.0 }
+            ];
+
+            let found = classes[classes.length - 1];
+            for (const c of classes) {
+                if (totalImpulse <= c.max) {
+                    found = c;
+                    break;
+                }
+            }
+            const pct = Math.min(100, Math.max(0, ((totalImpulse - found.min) / (found.max - found.min)) * 100));
+            const thrustRounded = Math.round(avgThrust);
+            return {
+                label: `${found.letter}${thrustRounded}`,
+                percent: Math.round(pct)
+            };
+        }
+
+        /**
+         * Reads all UI parameters cleanly
+         */
+        function getParameters() {
+            return {
+                a: parseFloat(document.getElementById('num_a').value) || 5.2,
+                n: parseFloat(document.getElementById('num_n').value) || 0.35,
+                rho: parseFloat(document.getElementById('num_rho').value) || 1680,
+                cstar: parseFloat(document.getElementById('num_cstar').value) || 1150,
+                gamma: parseFloat(document.getElementById('num_gamma').value) || 1.18,
+
+                N: Math.max(1, Math.round(parseFloat(document.getElementById('num_segments').value) || 1)),
+                dOutMm: parseFloat(document.getElementById('num_dout').value) || 38,
+                dCoreMm: parseFloat(document.getElementById('num_dcore').value) || 14,
+                lengthMm: parseFloat(document.getElementById('num_length').value) || 65,
+                inhibited: document.getElementById('chk_inhibited').checked,
+
+                dThroatMm: parseFloat(document.getElementById('num_dthroat').value) || 8.5,
+                expRatio: parseFloat(document.getElementById('num_expratio').value) || 6.0,
+                divAngleDeg: parseFloat(document.getElementById('num_divangle').value) || 15,
+                paKpa: parseFloat(document.getElementById('num_pa').value) || 101.325
+            };
+        }
+
+        /**
+         * Main Numerical Simulation (dt = 0.002s)
+         */
+        function runSimulation() {
+            const p = getParameters();
+            const warningBanner = document.getElementById('warningBanner');
+            const warningText = document.getElementById('warningText');
+
+            // Update auxiliary badges
+            const dExitMm = p.dThroatMm * Math.sqrt(p.expRatio);
+            document.getElementById('dExitBadge').textContent = `D_exit: ${dExitMm.toFixed(1)} mm`;
+            document.getElementById('inhibitedDesc').textContent = p.inhibited
+                ? "Da (ardere pur radială doar în canal)"
+                : "Nu (ard interiorul + ambele capete)";
+
+            // Convert dimensions to SI (meters, Pa, kg, s)
+            const rOut = (p.dOutMm / 2) * 1e-3;
+            const rCore0 = (p.dCoreMm / 2) * 1e-3;
+            const L0 = p.lengthMm * 1e-3;
+            const rThroat = (p.dThroatMm / 2) * 1e-3;
+            const At = Math.PI * rThroat * rThroat;
+            const Ae = At * p.expRatio;
+            const Pa = p.paKpa * 1000; // Pa
+
+            // Initial propellant volume & mass
+            const singleVol0 = Math.PI * (rOut * rOut - rCore0 * rCore0) * L0;
+            const totalMassKg = Math.max(0, singleVol0 * p.N * p.rho);
+            document.getElementById('grainMassBadge').textContent = `${(totalMassKg * 1000).toFixed(0)} g`;
+
+            // Geometry check
+            if (p.dCoreMm >= p.dOutMm) {
+                warningBanner.classList.remove('hidden');
+                warningText.textContent = "Diametrul canalului interior (D_core) trebuie să fie mai mic decât diametrul exterior (D_out)!";
+                return;
+            } else {
+                warningBanner.classList.add('hidden');
+            }
+
+            // Convert ballistic coefficient 'a' from [mm / (s * MPa^n)] to SI [m / (s * Pa^n)]:
+            // r_mm = a_mm * (Pc_MPa)^n  => r_m = (a_mm * 1e-3) * (Pc_Pa / 1e6)^n = (a_mm * 1e-3 / (1e6^n)) * Pc_Pa^n
+            const a_SI = (p.a * 1e-3) / Math.pow(1e6, p.n);
+
+            // Solve nozzle pressure ratio Pe / Pc once (since Ae/At and gamma are constant)
+            const peOverPc = solvePressureRatioBisection(p.expRatio, p.gamma);
+
+            // Divergence loss factor lambda = (1 + cos(alpha)) / 2
+            const alphaRad = (p.divAngleDeg * Math.PI) / 180;
+            const lambda = 0.5 * (1 + Math.cos(alphaRad));
+
+            // Ideal thrust coefficient vacuum/momentum component
+            const g = p.gamma;
+            const cfMomentum = lambda * Math.sqrt(
+                ((2 * g * g) / (g - 1)) *
+                Math.pow(2 / (g + 1), (g + 1) / (g - 1)) *
+                (1 - Math.pow(peOverPc, (g - 1) / g))
+            );
+
+            // Time-stepping integration
+            const dt = 0.002; // seconds
+            const maxSimTime = 30.0; // safety cap
+            let t = 0.0;
+            let reg = 0.0; // radial/axial regression distance in meters
+
+            const webThickness = rOut - rCore0; // radial web thickness (m)
+            const axialLimit = p.inhibited ? Infinity : (L0 / 2);
+
+            const steps = [];
+            let totalImpulse = 0;
+            let maxThrust = 0;
+            let maxPc = 0;
+            let maxKn = 0;
+            let sumCf = 0;
+            let sumVe = 0;
+            let validStepsCount = 0;
+
+            while (t <= maxSimTime) {
+                const rCurr = rCore0 + reg;
+                const lCurr = p.inhibited ? L0 : (L0 - 2 * reg);
+
+                // Check burnout condition
+                if (rCurr >= rOut - 1e-6 || lCurr <= 1e-6) {
+                    break;
+                }
+
+                // Instantaneous burning surface area Ab (m^2) for N BATES segments
+                const areaCore = 2 * Math.PI * rCurr * lCurr;
+                const areaEnds = p.inhibited ? 0 : (2 * Math.PI * (rOut * rOut - rCurr * rCurr));
+                const Ab = p.N * (areaCore + areaEnds);
+
+                // Kn = Ab / At
+                const Kn = Ab / At;
+
+                // Steady-state chamber pressure Pc (Pa):
+                // Pc = ((Ab * rho_p * c* * a_SI) / At) ^ (1 / (1 - n))
+                const basePc = (Ab * p.rho * p.cstar * a_SI) / At;
+                const Pc = Math.pow(basePc, 1 / (1 - p.n));
+
+                // Burn rate r (m/s)
+                const burnRate = a_SI * Math.pow(Pc, p.n);
+
+                // Mass flow rate m_dot = Pc * At / c* (kg/s)
+                const mDot = (Pc * At) / p.cstar;
+
+                // Exit pressure Pe (Pa)
+                const Pe = peOverPc * Pc;
+
+                // Thrust coefficient Cf including ambient pressure correction
+                const Cf = cfMomentum + (peOverPc - (Pa / Pc)) * p.expRatio;
+
+                // Instantaneous Thrust F(t) = Cf * Pc * At (clamped >= 0)
+                const thrust = Math.max(0, Cf * Pc * At);
+
+                // Effective exhaust velocity v_e = F / m_dot
+                const ve = mDot > 0 ? thrust / mDot : 0;
+
+                steps.push({
+                    t: t,
+                    regMm: reg * 1000,
+                    rCoreMm: rCurr * 2000, // diameter in mm
+                    lSegMm: lCurr * 1000,
+                    AbCm2: Ab * 10000,
+                    Kn: Kn,
+                    PcMPa: Pc / 1e6,
+                    thrust: thrust,
+                    mDotG: mDot * 1000,
+                    Cf: Cf,
+                    ve: ve
+                });
+
+                // Accumulate metrics
+                totalImpulse += thrust * dt;
+                if (thrust > maxThrust) maxThrust = thrust;
+                if (Pc > maxPc) maxPc = Pc;
+                if (Kn > maxKn) maxKn = Kn;
+                sumCf += Cf;
+                sumVe += ve;
+                validStepsCount++;
+
+                // Advance regression and time
+                reg += burnRate * dt;
+                t += dt;
+            }
+
+            // Append final zero-thrust tail point at burnout for clean graphs
+            const burnTime = t;
+            steps.push({
+                t: burnTime,
+                regMm: Math.min(webThickness, reg) * 1000,
+                rCoreMm: Math.min(p.dOutMm, (rCore0 + reg) * 2000),
+                lSegMm: Math.max(0, (p.inhibited ? L0 : (L0 - 2 * reg)) * 1000),
+                AbCm2: 0,
+                Kn: 0,
+                PcMPa: Pa / 1e6,
+                thrust: 0,
+                mDotG: 0,
+                Cf: 0,
+                ve: 0
+            });
+
+            // High pressure warning (> 12 MPa / 120 bar is high for amateur hardware)
+            if (maxPc / 1e6 > 12.0) {
+                warningBanner.classList.remove('hidden');
+                warningText.textContent = `Atenție: Presiunea maximă în cameră (${(maxPc / 1e6).toFixed(2)} MPa / ${(maxPc / 1e5).toFixed(0)} bar) este foarte ridicată! Mărește diametrul gâtului duzei (D_throat) pentru a reduce presiunea.`;
+            }
+
+            const avgThrust = burnTime > 0 ? totalImpulse / burnTime : 0;
+            const isp = (totalMassKg > 0 && totalImpulse > 0) ? totalImpulse / (totalMassKg * 9.80665) : 0;
+            const avgCf = validStepsCount > 0 ? sumCf / validStepsCount : 0;
+            const avgVe = validStepsCount > 0 ? sumVe / validStepsCount : 0;
+            const initKn = steps.length > 0 ? steps[0].Kn : 0;
+
+            // Determine burn profile neutrality (Progressive / Neutral / Regressive)
+            let neutrality = "Profil Neutru";
+            if (steps.length > 2) {
+                const startF = steps[0].thrust;
+                const peakF = maxThrust;
+                const endF = steps[steps.length - 2].thrust;
+                if (endF > startF * 1.15) neutrality = "Progresiv (F crește)";
+                else if (endF < startF * 0.85) neutrality = "Regresiv (F scade)";
+                else neutrality = "Neutru (F constant)";
+            }
+
+            const motorClassInfo = getMotorClass(totalImpulse, avgThrust);
+
+            simData = {
+                steps,
+                params: p,
+                summary: {
+                    motorClass: motorClassInfo.label,
+                    classPercent: motorClassInfo.percent,
+                    totalImpulse,
+                    avgThrust,
+                    maxThrust,
+                    maxPcMPa: maxPc / 1e6,
+                    maxPcBar: maxPc / 1e5,
+                    burnTime,
+                    isp,
+                    avgVe,
+                    avgCf,
+                    maxKn,
+                    initKn,
+                    propellantMassKg: totalMassKg,
+                    webMm: webThickness * 1000,
+                    dExitMm,
+                    neutrality
+                }
+            };
+
+            updateKpiUI();
+            updateScrubberBounds();
+            renderAllCanvases();
+        }
+
+        /**
+         * ============================================================================
+         * 3. UI UPDATES & INTERACTIVE CHARTS (HTML5 CANVAS)
+         * ============================================================================
+         */
+        function updateKpiUI() {
+            const s = simData.summary;
+            document.getElementById('kpi_class').textContent = s.motorClass;
+            document.getElementById('kpi_class_pct').textContent = `${s.classPercent}% din clasă`;
+            document.getElementById('kpi_impulse').textContent = s.totalImpulse.toFixed(1);
+            document.getElementById('kpi_avg_thrust').textContent = `Mediu: ${s.avgThrust.toFixed(1)} N`;
+            document.getElementById('kpi_max_thrust').textContent = s.maxThrust.toFixed(1);
+            document.getElementById('kpi_cf_avg').textContent = `Cf mediu: ${s.avgCf.toFixed(2)}`;
+            document.getElementById('kpi_max_pc').textContent = s.maxPcMPa.toFixed(2);
+            document.getElementById('kpi_max_pc_bar').textContent = `${s.maxPcBar.toFixed(0)} bar`;
+            document.getElementById('kpi_burn_time').textContent = s.burnTime.toFixed(2);
+            document.getElementById('kpi_web').textContent = `Web: ${s.webMm.toFixed(1)} mm`;
+            document.getElementById('kpi_isp').textContent = s.isp.toFixed(1);
+            document.getElementById('kpi_ve').textContent = `vₑ: ${s.avgVe.toFixed(0)} m/s`;
+            document.getElementById('kpi_max_kn').textContent = Math.round(s.maxKn);
+            document.getElementById('kpi_init_kn').textContent = `Inițial: ${Math.round(s.initKn)}`;
+            document.getElementById('burnNeutralityTag').textContent = s.neutrality;
+        }
+
+        function updateScrubberBounds() {
+            const rng = document.getElementById('rng_scrub');
+            const maxIdx = Math.max(0, simData.steps.length - 1);
+            rng.max = maxIdx;
+            if (parseInt(rng.value) > maxIdx) {
+                rng.value = 0;
+            }
+            updateLiveReadoutFromScrub();
+        }
+
+        function updateLiveReadoutFromScrub() {
+            const idx = Math.min(simData.steps.length - 1, Math.max(0, parseInt(document.getElementById('rng_scrub').value) || 0));
+            const step = simData.steps[idx];
+            if (!step) return;
+
+            document.getElementById('scrubTimeVal').textContent = step.t.toFixed(3);
+            document.getElementById('scrubRegVal').textContent = step.regMm.toFixed(2);
+            document.getElementById('live_f').textContent = `${step.thrust.toFixed(1)} N`;
+            document.getElementById('live_pc').textContent = `${step.PcMPa.toFixed(2)} MPa`;
+            document.getElementById('live_kn').textContent = Math.round(step.Kn);
+            document.getElementById('live_ab').textContent = `${step.AbCm2.toFixed(1)} cm²`;
+            document.getElementById('live_mdot').textContent = `${step.mDotG.toFixed(1)} g/s`;
+        }
+
+        /**
+         * Helper to resize canvas cleanly with devicePixelRatio support
+         */
+        function prepareCanvas(canvas) {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+            return { ctx, width: rect.width, height: rect.height };
+        }
+
+        /**
+         * Generic Dual-Axis Line Chart Renderer with Hover Tooltip
+         */
+        function drawDualAxisChart(canvas, config) {
+            const { ctx, width, height } = prepareCanvas(canvas);
+            const steps = simData.steps;
+
+            ctx.clearRect(0, 0, width, height);
+            if (!steps || steps.length < 2) return;
+
+            const pad = { top: 20, right: 54, bottom: 32, left: 54 };
+            const plotW = width - pad.left - pad.right;
+            const plotH = height - pad.top - pad.bottom;
+
+            const maxT = Math.max(0.01, steps[steps.length - 1].t);
+            let maxY1 = 0;
+            let maxY2 = 0;
+            for (const s of steps) {
+                if (s[config.key1] > maxY1) maxY1 = s[config.key1];
+                if (s[config.key2] > maxY2) maxY2 = s[config.key2];
+            }
+            maxY1 = maxY1 > 0 ? maxY1 * 1.12 : 10;
+            maxY2 = maxY2 > 0 ? maxY2 * 1.12 : 10;
+
+            // Grid lines (horizontal)
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+            ctx.lineWidth = 1;
+            ctx.font = '10px "JetBrains Mono", monospace';
+            const numGridY = 5;
+
+            for (let i = 0; i <= numGridY; i++) {
+                const ratio = i / numGridY;
+                const y = pad.top + plotH - ratio * plotH;
+
+                ctx.beginPath();
+                ctx.moveTo(pad.left, y);
+                ctx.lineTo(pad.left + plotW, y);
+                ctx.stroke();
+
+                // Left Y axis labels (Series 1)
+                ctx.fillStyle = config.color1;
+                ctx.textAlign = 'right';
+                ctx.fillText((ratio * maxY1).toFixed(config.dec1), pad.left - 6, y + 3);
+
+                // Right Y axis labels (Series 2)
+                ctx.fillStyle = config.color2;
+                ctx.textAlign = 'left';
+                ctx.fillText((ratio * maxY2).toFixed(config.dec2), pad.left + plotW + 6, y + 3);
+            }
+
+            // X axis labels (Time)
+            const numGridX = 5;
+            ctx.fillStyle = '#94a3b8';
+            ctx.textAlign = 'center';
+            for (let i = 0; i <= numGridX; i++) {
+                const ratio = i / numGridX;
+                const x = pad.left + ratio * plotW;
+                ctx.beginPath();
+                ctx.moveTo(x, pad.top);
+                ctx.lineTo(x, pad.top + plotH);
+                ctx.stroke();
+
+                ctx.fillText((ratio * maxT).toFixed(2) + 's', x, pad.top + plotH + 18);
+            }
+
+            // Helper to draw filled curve
+            const drawSeries = (key, maxVal, color, fillAlpha) => {
+                ctx.beginPath();
+                steps.forEach((s, idx) => {
+                    const x = pad.left + (s.t / maxT) * plotW;
+                    const y = pad.top + plotH - (s[key] / maxVal) * plotH;
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+
+                if (fillAlpha > 0) {
+                    ctx.lineTo(pad.left + plotW, pad.top + plotH);
+                    ctx.lineTo(pad.left, pad.top + plotH);
+                    ctx.closePath();
+                    ctx.fillStyle = color.replace('1)', `${fillAlpha})`);
+                    ctx.fill();
+                }
+            };
+
+            drawSeries(config.key1, maxY1, config.rgba1, 0.12);
+            drawSeries(config.key2, maxY2, config.rgba2, 0.06);
+
+            // Hover Crosshair & Tooltip
+            if (config.hoverX !== null && config.hoverX >= pad.left && config.hoverX <= pad.left + plotW) {
+                const timeRatio = (config.hoverX - pad.left) / plotW;
+                const targetT = timeRatio * maxT;
+
+                // Find closest step
+                let closest = steps[0];
+                let minDiff = Infinity;
+                for (const s of steps) {
+                    const diff = Math.abs(s.t - targetT);
+                    if (diff < minDiff) {
+                        minDiff = diff;
+                        closest = s;
+                    }
+                }
+
+                const cx = pad.left + (closest.t / maxT) * plotW;
+                const cy1 = pad.top + plotH - (closest[config.key1] / maxY1) * plotH;
+                const cy2 = pad.top + plotH - (closest[config.key2] / maxY2) * plotH;
+
+                // Vertical line
+                ctx.strokeStyle = 'rgba(226, 232, 240, 0.5)';
+                ctx.setLineDash([4, 4]);
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(cx, pad.top);
+                ctx.lineTo(cx, pad.top + plotH);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Dots on curves
+                ctx.fillStyle = config.color1;
+                ctx.beginPath();
+                ctx.arc(cx, cy1, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = config.color2;
+                ctx.beginPath();
+                ctx.arc(cx, cy2, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Tooltip box
+                const boxW = 148;
+                const boxH = 58;
+                let bx = cx + 12;
+                if (bx + boxW > width - 10) bx = cx - boxW - 12;
+                const by = pad.top + 8;
+
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+                ctx.strokeStyle = 'rgba(71, 85, 105, 0.8)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(bx, by, boxW, boxH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 10px "JetBrains Mono", monospace';
+                ctx.fillText(`t = ${closest.t.toFixed(3)} s`, bx + 10, by + 16);
+
+                ctx.font = '10px "JetBrains Mono", monospace';
+                ctx.fillStyle = config.color1;
+                ctx.fillText(`${config.label1}: ${closest[config.key1].toFixed(config.dec1)} ${config.unit1}`, bx + 10, by + 33);
+
+                ctx.fillStyle = config.color2;
+                ctx.fillText(`${config.label2}: ${closest[config.key2].toFixed(config.dec2)} ${config.unit2}`, bx + 10, by + 48);
+            }
+        }
+
+        /**
+         * Renders 2D Cross-Section (Left) & Longitudinal Motor + Nozzle Cutaway (Right)
+         */
+        function drawGrain2DVisualizer() {
+            const canvas = document.getElementById('canvasGrain2D');
+            const { ctx, width, height } = prepareCanvas(canvas);
+            ctx.clearRect(0, 0, width, height);
+
+            const p = simData.params || getParameters();
+            const idx = Math.min(simData.steps.length - 1, Math.max(0, parseInt(document.getElementById('rng_scrub').value) || 0));
+            const step = simData.steps[idx] || { regMm: 0, rCoreMm: p.dCoreMm, lSegMm: p.lengthMm, thrust: 0 };
+
+            // Split canvas into Left (Cross Section - 32%) and Right (Longitudinal Cutaway - 68%)
+            const splitX = width * 0.32;
+
+            // Divider line
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(splitX, 12);
+            ctx.lineTo(splitX, height - 12);
+            ctx.stroke();
+
+            // Titles
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('Secțiune Transversală', splitX / 2, 20);
+            ctx.fillText(`Secțiune Longitudinală Motor (${p.N} segmente BATES + Duză)`, splitX + (width - splitX) / 2, 20);
+
+            // --- 1. LEFT: CROSS SECTION ---
+            const cx = splitX / 2;
+            const cy = height / 2 + 8;
+            const maxR = Math.min(splitX * 0.38, (height - 46) * 0.44);
+            const scaleCross = maxR / (p.dOutMm / 2);
+
+            const rOutPx = (p.dOutMm / 2) * scaleCross;
+            const rCoreInitPx = (p.dCoreMm / 2) * scaleCross;
+            const rCoreCurrPx = Math.min(rOutPx, (step.rCoreMm / 2) * scaleCross);
+
+            // Casing outer ring
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOutPx + 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Burned area ghost (shows initial core vs current core)
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(cx, cy, rOutPx, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Remaining Propellant Ring
+            if (rOutPx > rCoreCurrPx) {
+                ctx.fillStyle = '#d97706'; // Amber propellant color
+                ctx.beginPath();
+                ctx.arc(cx, cy, rOutPx, 0, Math.PI * 2);
+                ctx.arc(cx, cy, rCoreCurrPx, 0, Math.PI * 2, true);
+                ctx.fill();
+            }
+
+            // Flame glow on burning inner surface
+            if (step.thrust > 0 && rOutPx > rCoreCurrPx) {
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rCoreCurrPx, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Initial core dashed reference circle
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rCoreInitPx, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // --- 2. RIGHT: LONGITUDINAL CUTAWAY ---
+            const rightStart = splitX + 24;
+            const rightEnd = width - 24;
+            const availW = rightEnd - rightStart;
+            const availH = height - 54;
+
+            const gapMm = 3; // small gap between BATES segments
+            const totalGrainsLenMm = p.N * p.lengthMm + (p.N - 1) * gapMm;
+            const nozzleLenMm = Math.max(25, p.dOutMm * 0.9);
+            const totalMotorLenMm = totalGrainsLenMm + nozzleLenMm + 12;
+
+            const dExitMm = simData.summary.dExitMm || (p.dThroatMm * Math.sqrt(p.expRatio));
+            const maxDiamMm = Math.max(p.dOutMm + 8, dExitMm + 6);
+
+            const scaleLong = Math.min(availW / totalMotorLenMm, availH / maxDiamMm);
+            const motorCenterY = height / 2 + 8;
+
+            const startX = rightStart + (availW - totalMotorLenMm * scaleLong) / 2;
+            const halfOutPx = (p.dOutMm / 2) * scaleLong;
+            const halfCoreCurrPx = Math.min(halfOutPx, (step.rCoreMm / 2) * scaleLong);
+            const casingThickPx = Math.max(3, 2.5 * scaleLong);
+
+            // Motor Casing (Top & Bottom walls + Forward bulkhead)
+            const casingLenPx = (totalGrainsLenMm + 12) * scaleLong;
+            ctx.fillStyle = '#475569';
+            // Forward closure
+            ctx.fillRect(startX, motorCenterY - halfOutPx - casingThickPx, 6 * scaleLong, (halfOutPx + casingThickPx) * 2);
+            // Top wall
+            ctx.fillRect(startX, motorCenterY - halfOutPx - casingThickPx, casingLenPx, casingThickPx);
+            // Bottom wall
+            ctx.fillRect(startX, motorCenterY + halfOutPx, casingLenPx, casingThickPx);
+
+            // Draw each BATES grain segment
+            let cursorX = startX + 8 * scaleLong;
+            const origSegLenPx = p.lengthMm * scaleLong;
+            const currSegLenPx = Math.max(0, step.lSegMm * scaleLong);
+            const axialShiftPx = (origSegLenPx - currSegLenPx) / 2;
+
+            for (let i = 0; i < p.N; i++) {
+                // Ghost outline of original segment
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(cursorX, motorCenterY - halfOutPx, origSegLenPx, halfOutPx * 2);
+
+                // Remaining propellant top & bottom blocks
+                const blockH = Math.max(0, halfOutPx - halfCoreCurrPx);
+                if (blockH > 0.2 && currSegLenPx > 0.2) {
+                    ctx.fillStyle = '#d97706';
+                    // Top grain half
+                    ctx.fillRect(cursorX + axialShiftPx, motorCenterY - halfOutPx, currSegLenPx, blockH);
+                    // Bottom grain half
+                    ctx.fillRect(cursorX + axialShiftPx, motorCenterY + halfCoreCurrPx, currSegLenPx, blockH);
+
+                    // Inhibitor indicator lines on ends if inhibited
+                    if (p.inhibited) {
+                        ctx.fillStyle = '#ef4444';
+                        ctx.fillRect(cursorX + axialShiftPx, motorCenterY - halfOutPx, 1.5, blockH);
+                        ctx.fillRect(cursorX + axialShiftPx + currSegLenPx - 1.5, motorCenterY - halfOutPx, 1.5, blockH);
+                        ctx.fillRect(cursorX + axialShiftPx, motorCenterY + halfCoreCurrPx, 1.5, blockH);
+                        ctx.fillRect(cursorX + axialShiftPx + currSegLenPx - 1.5, motorCenterY + halfCoreCurrPx, 1.5, blockH);
+                    }
+                }
+
+                cursorX += (p.lengthMm + gapMm) * scaleLong;
+            }
+
+            // Draw Convergent-Divergent Nozzle
+            const nozStartX = startX + casingLenPx;
+            const nozThroatX = nozStartX + nozzleLenMm * 0.35 * scaleLong;
+            const nozExitX = nozStartX + nozzleLenMm * scaleLong;
+
+            const halfThroatPx = Math.max(2, (p.dThroatMm / 2) * scaleLong);
+            const halfExitPx = Math.max(halfThroatPx + 1, (dExitMm / 2) * scaleLong);
+
+            ctx.fillStyle = '#64748b';
+            // Top nozzle wall
+            ctx.beginPath();
+            ctx.moveTo(nozStartX, motorCenterY - halfOutPx - casingThickPx);
+            ctx.lineTo(nozStartX, motorCenterY - halfOutPx);
+            ctx.lineTo(nozThroatX, motorCenterY - halfThroatPx);
+            ctx.lineTo(nozExitX, motorCenterY - halfExitPx);
+            ctx.lineTo(nozExitX, motorCenterY - halfExitPx - casingThickPx);
+            ctx.lineTo(nozThroatX, motorCenterY - halfThroatPx - casingThickPx);
+            ctx.closePath();
+            ctx.fill();
+
+            // Bottom nozzle wall
+            ctx.beginPath();
+            ctx.moveTo(nozStartX, motorCenterY + halfOutPx + casingThickPx);
+            ctx.lineTo(nozStartX, motorCenterY + halfOutPx);
+            ctx.lineTo(nozThroatX, motorCenterY + halfThroatPx);
+            ctx.lineTo(nozExitX, motorCenterY + halfExitPx);
+            ctx.lineTo(nozExitX, motorCenterY + halfExitPx + casingThickPx);
+            ctx.lineTo(nozThroatX, motorCenterY + halfThroatPx + casingThickPx);
+            ctx.closePath();
+            ctx.fill();
+
+            // Exhaust Plume if burning
+            if (step.thrust > 0) {
+                const plumeLen = Math.min(60, 18 + (step.thrust / Math.max(1, simData.summary.maxThrust)) * 42);
+                const grad = ctx.createLinearGradient(nozExitX, motorCenterY, nozExitX + plumeLen, motorCenterY);
+                grad.addColorStop(0, 'rgba(56, 189, 248, 0.85)');
+                grad.addColorStop(0.5, 'rgba(251, 191, 36, 0.45)');
+                grad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.moveTo(nozExitX, motorCenterY - halfExitPx * 0.9);
+                ctx.lineTo(nozExitX + plumeLen, motorCenterY);
+                ctx.lineTo(nozExitX, motorCenterY + halfExitPx * 0.9);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        function renderAllCanvases() {
+            drawDualAxisChart(document.getElementById('chartThrustPc'), {
+                key1: 'thrust',
+                key2: 'PcMPa',
+                label1: 'F',
+                label2: 'Pc',
+                unit1: 'N',
+                unit2: 'MPa',
+                dec1: 1,
+                dec2: 2,
+                color1: '#22d3ee',
+                color2: '#fbbf24',
+                rgba1: 'rgba(34, 211, 238, 1)',
+                rgba2: 'rgba(251, 191, 36, 1)',
+                hoverX: hoverChart1X
+            });
+
+            drawDualAxisChart(document.getElementById('chartKnAb'), {
+                key1: 'Kn',
+                key2: 'AbCm2',
+                label1: 'Kn',
+                label2: 'Ab',
+                unit1: '',
+                unit2: 'cm²',
+                dec1: 0,
+                dec2: 1,
+                color1: '#c084fc',
+                color2: '#34d399',
+                rgba1: 'rgba(192, 132, 252, 1)',
+                rgba2: 'rgba(52, 211, 153, 1)',
+                hoverX: hoverChart2X
+            });
+
+            drawGrain2DVisualizer();
+        }
+
+        /**
+         * ============================================================================
+         * 4. EXPORT FUNCTIONS (.ENG OpenRocket, .CSV, Self-Contained .HTML)
+         * ============================================================================
+         */
+        function showToast(msg) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3200);
+        }
+
+        function triggerDownload(filename, content, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Export Standard RASP .ENG format for OpenRocket
+        document.getElementById('btnExportEng').addEventListener('click', () => {
+            const s = simData.summary;
+            const p = simData.params;
+            const steps = simData.steps;
+            if (!steps || steps.length < 2) return;
+
+            // Downsample to <= 45 points (RASP .eng standard recommendation)
+            const targetPoints = 40;
+            const stride = Math.max(1, Math.floor(steps.length / targetPoints));
+            const sampled = [];
+            for (let i = 1; i < steps.length - 1; i += stride) {
+                sampled.push(steps[i]);
+            }
+            // Ensure last burnout point is always included
+            sampled.push(steps[steps.length - 1]);
+
+            const diamMm = Math.round(p.dOutMm);
+            const totalLenMm = Math.round(p.N * p.lengthMm + 30); // grains + nozzle/closure estimate
+            const propMassKg = s.propellantMassKg.toFixed(4);
+            const totalMassKg = (s.propellantMassKg * 1.45).toFixed(4); // estimated hardware + propellant mass
+
+            let engContent = `; Generated by OpenMotor Web Simulator\n`;
+            engContent += `; Propellant: a=${p.a}, n=${p.n}, rho=${p.rho} kg/m3, c*=${p.cstar} m/s\n`;
+            engContent += `${s.motorClass} ${diamMm} ${totalLenMm} P ${propMassKg} ${totalMassKg} OpenMotorWeb\n`;
+
+            for (const pt of sampled) {
+                engContent += `   ${pt.t.toFixed(3)} ${pt.thrust.toFixed(2)}\n`;
+            }
+
+            triggerDownload(`${s.motorClass}_OpenMotorWeb.eng`, engContent, 'text/plain;charset=utf-8');
+            showToast(`Fișierul ${s.motorClass}_OpenMotorWeb.eng a fost descărcat!`);
+        });
+
+        // Export Full Simulation Data as CSV
+        document.getElementById('btnExportCsv').addEventListener('click', () => {
+            const steps = simData.steps;
+            if (!steps || steps.length === 0) return;
+
+            let csv = "Timp_s,Tractiune_N,Presiune_Camera_MPa,Raport_Kn,Arie_Ardere_cm2,Debit_Masic_g_s,Regresie_mm\n";
+            for (const pt of steps) {
+                csv += `${pt.t.toFixed(4)},${pt.thrust.toFixed(3)},${pt.PcMPa.toFixed(4)},${pt.Kn.toFixed(2)},${pt.AbCm2.toFixed(3)},${pt.mDotG.toFixed(3)},${pt.regMm.toFixed(3)}\n`;
+            }
+
+            triggerDownload(`Simulare_${simData.summary.motorClass}.csv`, csv, 'text/csv;charset=utf-8');
+            showToast('Datele brute CSV au fost exportate!');
+        });
+
+        // Download Standalone HTML Application
+        document.getElementById('btnDownloadHtml').addEventListener('click', () => {
+            const htmlDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+            triggerDownload('OpenMotor_Web_Simulator.html', htmlDoc, 'text/html;charset=utf-8');
+            showToast('Aplicația offline (.html) a fost descărcată!');
+        });
+
+        /**
+         * ============================================================================
+         * 5. EVENT LISTENERS & CONTROL SYNCHRONIZATION
+         * ============================================================================
+         */
+        function bindRangeAndNumber(rangeId, numId) {
+            const rng = document.getElementById(rangeId);
+            const num = document.getElementById(numId);
+
+            rng.addEventListener('input', () => {
+                num.value = rng.value;
+                runSimulation();
+            });
+
+            num.addEventListener('input', () => {
+                rng.value = num.value;
+                runSimulation();
+            });
+        }
+
+        // Bind all pairs
+        const controlPairs = [
+            ['rng_a', 'num_a'],
+            ['rng_n', 'num_n'],
+            ['rng_rho', 'num_rho'],
+            ['rng_cstar', 'num_cstar'],
+            ['rng_gamma', 'num_gamma'],
+            ['rng_segments', 'num_segments'],
+            ['rng_dout', 'num_dout'],
+            ['rng_dcore', 'num_dcore'],
+            ['rng_length', 'num_length'],
+            ['rng_dthroat', 'num_dthroat'],
+            ['rng_expratio', 'num_expratio'],
+            ['rng_divangle', 'num_divangle'],
+            ['rng_pa', 'num_pa']
+        ];
+        controlPairs.forEach(([r, n]) => bindRangeAndNumber(r, n));
+
+        // Inhibited checkbox
+        document.getElementById('chk_inhibited').addEventListener('change', runSimulation);
+
+        // Preset buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.getAttribute('data-preset');
+                const preset = PRESETS[key];
+                if (!preset) return;
+
+                // Update active button styles
+                document.querySelectorAll('.preset-btn').forEach(b => {
+                    b.className = "preset-btn px-2 py-1.5 rounded-lg text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition cursor-pointer";
+                });
+                btn.className = "preset-btn px-2 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/30 transition cursor-pointer";
+
+                // Set values
+                const setPair = (base, val) => {
+                    document.getElementById(`num_${base}`).value = val;
+                    document.getElementById(`rng_${base}`).value = val;
+                };
+                setPair('a', preset.a);
+                setPair('n', preset.n);
+                setPair('rho', preset.rho);
+                setPair('cstar', preset.cstar);
+                setPair('gamma', preset.gamma);
+
+                runSimulation();
+                showToast(`Încărcat: ${preset.name}`);
+            });
+        });
+
+        // Interactive Hover Listeners for Charts
+        function setupChartHover(canvasId, setHoverVar) {
+            const canvas = document.getElementById(canvasId);
+            const updatePos = (clientX) => {
+                const rect = canvas.getBoundingClientRect();
+                setHoverVar(clientX - rect.left);
+                renderAllCanvases();
+            };
+
+            canvas.addEventListener('mousemove', (e) => updatePos(e.clientX));
+            canvas.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) updatePos(e.touches[0].clientX);
+            }, { passive: true });
+            canvas.addEventListener('mouseleave', () => {
+                setHoverVar(null);
+                renderAllCanvases();
+            });
+        }
+
+        setupChartHover('chartThrustPc', (val) => { hoverChart1X = val; });
+        setupChartHover('chartKnAb', (val) => { hoverChart2X = val; });
+
+        // Regression Scrubber & Play/Pause Animation
+        const rngScrub = document.getElementById('rng_scrub');
+        rngScrub.addEventListener('input', () => {
+            updateLiveReadoutFromScrub();
+            drawGrain2DVisualizer();
+        });
+
+        document.getElementById('btnPlayRegression').addEventListener('click', () => {
+            isPlayingAnim = !isPlayingAnim;
+            document.getElementById('iconPlay').classList.toggle('hidden', isPlayingAnim);
+            document.getElementById('iconPause').classList.toggle('hidden', !isPlayingAnim);
+
+            if (isPlayingAnim) {
+                if (parseInt(rngScrub.value) >= parseInt(rngScrub.max)) {
+                    rngScrub.value = 0;
+                }
+                const stepAnim = () => {
+                    if (!isPlayingAnim) return;
+                    let curr = parseInt(rngScrub.value);
+                    const max = parseInt(rngScrub.max);
+                    const stepInc = Math.max(1, Math.floor(max / 120));
+                    if (curr < max) {
+                        rngScrub.value = Math.min(max, curr + stepInc);
+                        updateLiveReadoutFromScrub();
+                        drawGrain2DVisualizer();
+                        animFrameId = requestAnimationFrame(stepAnim);
+                    } else {
+                        isPlayingAnim = false;
+                        document.getElementById('iconPlay').classList.remove('hidden');
+                        document.getElementById('iconPause').classList.add('hidden');
+                    }
+                };
+                animFrameId = requestAnimationFrame(stepAnim);
+            } else if (animFrameId) {
+                cancelAnimationFrame(animFrameId);
+            }
+        });
+
+        // Responsive Window Resize & Initial Load
+        window.addEventListener('resize', renderAllCanvases);
+        window.onload = () => {
+            runSimulation();
+        };
+    </script>
+</body>
+</html>
